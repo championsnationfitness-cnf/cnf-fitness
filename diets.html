@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Healthy Diets – Champions Nation Fitness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --bg-primary:#0a0a0a;--bg-secondary:#1a1a1a;--bg-card:#222222;
+  --gold:#FFD700;--gold-hover:#DAA520;--text-light:#aaaaaa;
+  --border:#333333;--white:#ffffff;
+  --font-h:'Bebas Neue',cursive;--font-s:'Rajdhani',sans-serif;--font-b:'Roboto',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg-primary);color:var(--white);font-family:var(--font-b);overflow-x:hidden;}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;width:100%;background:var(--bg-primary);z-index:1000;
+  padding:0 2rem;height:70px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:2px solid transparent;transition:border-color .3s,box-shadow .3s;}
+.navbar.scrolled{border-bottom-color:var(--gold);box-shadow:0 2px 20px rgba(255,215,0,.15);}
+.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none;}
+.nav-logo svg{width:28px;height:28px;}
+.nav-logo-text{font-family:var(--font-h);font-size:2rem;color:var(--gold);letter-spacing:2px;}
+.nav-links{display:flex;align-items:center;gap:2rem;list-style:none;}
+.nav-links a{color:var(--white);text-decoration:none;font-family:var(--font-s);font-weight:600;
+  font-size:.9rem;letter-spacing:1px;text-transform:uppercase;position:relative;padding-bottom:4px;transition:color .3s;}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--gold);transition:width .3s;}
+.nav-links a:hover,.nav-links a.active{color:var(--gold);}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%;}
+.hamburger{display:none;flex-direction:column;cursor:pointer;gap:5px;padding:5px;background:none;border:none;}
+.hamburger span{display:block;width:25px;height:2px;background:var(--white);transition:all .3s;}
+.hamburger.active span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.active span:nth-child(2){opacity:0;}
+.hamburger.active span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.mobile-menu{display:none;position:fixed;top:70px;left:0;width:100%;background:var(--bg-secondary);
+  max-height:0;overflow:hidden;transition:max-height .4s ease;z-index:999;border-bottom:2px solid var(--gold);}
+.mobile-menu.open{max-height:400px;}
+.mobile-menu a{display:block;padding:.75rem 2rem;color:var(--white);text-decoration:none;
+  font-family:var(--font-s);font-weight:600;font-size:1rem;letter-spacing:1px;text-transform:uppercase;
+  border-bottom:1px solid var(--border);transition:color .3s,background .3s;}
+.mobile-menu a:hover,.mobile-menu a.active{color:var(--gold);background:rgba(255,215,0,.05);}
+
+/* PAGE HERO */
+.page-hero{padding:120px 2rem 60px;text-align:center;
+  background:radial-gradient(ellipse at center,rgba(255,215,0,.1) 0%,var(--bg-primary) 70%);}
+.page-hero h1{font-family:var(--font-h);font-size:clamp(2.5rem,7vw,5rem);color:var(--gold);
+  letter-spacing:4px;text-shadow:0 0 20px rgba(255,215,0,.3);}
+.page-hero p{font-family:var(--font-s);font-size:1.1rem;color:var(--text-light);
+  margin-top:.75rem;max-width:700px;margin-left:auto;margin-right:auto;line-height:1.7;}
+
+/* SECTION */
+.section{padding:4rem 2rem;}
+.section-heading{font-family:var(--font-h);font-size:clamp(2rem,4vw,3rem);color:var(--white);
+  text-align:center;letter-spacing:3px;margin-bottom:2.5rem;position:relative;}
+.section-heading::after{content:'';display:block;width:80px;height:4px;background:var(--gold);
+  margin:.75rem auto 0;}
+
+/* MEAL TABS */
+.tabs-wrap{max-width:1200px;margin:0 auto;}
+.tab-bar{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:2rem;justify-content:center;}
+.tab-btn{padding:.55rem 1.4rem;background:transparent;border:1px solid var(--gold);
+  color:var(--gold);font-family:var(--font-s);font-size:.9rem;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .3s;}
+.tab-btn.active{background:var(--gold);color:#000;}
+.tab-btn:hover:not(.active){background:rgba(255,215,0,.1);}
+
+/* MEAL GRID */
+.meal-panel{display:none;}
+.meal-panel.active{display:block;}
+.meal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+.meal-card{background:var(--bg-card);border:1px solid var(--border);padding:1.5rem;
+  transition:all .3s;display:flex;flex-direction:column;}
+.meal-card:hover{border-color:var(--gold);transform:translateY(-4px);
+  box-shadow:0 10px 30px rgba(255,215,0,.15);}
+.meal-emoji{font-size:3rem;text-align:center;margin-bottom:.75rem;}
+.meal-name{font-family:var(--font-s);font-size:1.2rem;font-weight:700;color:var(--gold);
+  margin-bottom:.75rem;text-transform:uppercase;letter-spacing:1px;}
+.meal-ingredients{color:var(--text-light);font-size:.85rem;line-height:1.7;margin-bottom:1rem;flex:1;}
+.meal-badges{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;}
+.badge-nutrient{background:var(--gold);color:#000;font-family:var(--font-s);font-size:.7rem;
+  font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.2rem .6rem;}
+.badge-cal{background:var(--bg-secondary);color:var(--white);font-family:var(--font-b);
+  font-size:.75rem;padding:.2rem .6rem;border:1px solid var(--border);}
+.btn-recipe{margin-top:auto;padding:.6rem 1.2rem;background:transparent;border:1px solid var(--gold);
+  color:var(--gold);font-family:var(--font-s);font-size:.85rem;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;cursor:pointer;transition:all .3s;align-self:flex-start;}
+.btn-recipe:hover{background:var(--gold);color:#000;}
+
+/* NUTRIENT BARS */
+.nutrient-section{background:var(--bg-secondary);padding:4rem 2rem;}
+.nutrient-grid{max-width:1000px;margin:0 auto;display:grid;
+  grid-template-columns:repeat(2,1fr);gap:2rem 3rem;}
+.nutrient-item{}
+.nutrient-label{display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:.6rem;}
+.nutrient-name{font-family:var(--font-s);font-weight:700;font-size:1rem;color:var(--white);
+  letter-spacing:1px;}
+.nutrient-pct{font-family:var(--font-h);font-size:1.2rem;color:var(--gold);}
+.bar-track{height:10px;background:var(--border);border-radius:5px;overflow:hidden;}
+.bar-fill{height:100%;background:var(--gold);width:0;border-radius:5px;
+  transition:width 1.2s ease;}
+.nutrient-desc{color:var(--text-light);font-size:.8rem;margin-top:.5rem;line-height:1.5;}
+
+/* MEAL PLANNER */
+.planner-section{max-width:800px;margin:0 auto;padding:4rem 2rem;}
+.planner-card{background:var(--bg-card);border:1px solid var(--border);padding:2rem;}
+.planner-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;}
+.planner-label{font-family:var(--font-s);font-size:.85rem;font-weight:700;color:var(--gold);
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:.5rem;}
+.planner-select{width:100%;padding:.7rem 1rem;background:var(--bg-secondary);
+  border:1px solid var(--border);color:var(--white);font-family:var(--font-b);font-size:.9rem;
+  outline:none;cursor:pointer;transition:border-color .3s;}
+.planner-select:focus{border-color:var(--gold);}
+.calorie-total{text-align:center;padding:1rem;background:rgba(255,215,0,.05);
+  border:1px solid var(--border);margin-bottom:1.5rem;}
+.calorie-total span{font-family:var(--font-h);font-size:1.8rem;color:var(--gold);}
+
+/* RECIPE MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:3000;
+  display:flex;align-items:center;justify-content:center;padding:1rem;overflow-y:auto;}
+.modal-box{width:90vw;max-width:650px;background:var(--bg-card);border:1px solid var(--border);
+  max-height:90vh;overflow-y:auto;}
+.modal-box::-webkit-scrollbar{width:5px;}
+.modal-box::-webkit-scrollbar-track{background:var(--border);}
+.modal-box::-webkit-scrollbar-thumb{background:var(--gold);}
+.modal-topbar{display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 1.5rem;background:var(--bg-secondary);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:5;}
+.modal-topbar h3{font-family:var(--font-s);font-size:1.1rem;font-weight:700;color:var(--gold);}
+.modal-close{background:none;border:none;color:var(--gold);font-size:1.4rem;cursor:pointer;}
+.modal-body{padding:1.5rem;}
+.modal-body h4{font-family:var(--font-s);font-weight:700;color:var(--gold);font-size:1rem;
+  letter-spacing:1px;text-transform:uppercase;margin:1rem 0 .5rem;}
+.modal-body p,.modal-body li{color:var(--text-light);font-size:.9rem;line-height:1.7;}
+.modal-body ul,.modal-body ol{padding-left:1.25rem;margin-bottom.75rem;}
+.modal-body ol{margin-bottom:.75rem;}
+.nutrition-table{width:100%;border-collapse:collapse;margin-top:.75rem;}
+.nutrition-table td,.nutrition-table th{padding:.5rem .75rem;text-align:left;
+  border-bottom:1px solid var(--border);font-size:.85rem;}
+.nutrition-table th{color:var(--gold);font-family:var(--font-s);font-weight:700;}
+.nutrition-table td{color:var(--text-light);}
+
+/* PRINT MODAL */
+@media print{
+  body *:not(#printArea):not(#printArea *){visibility:hidden!important;}
+  #printArea{visibility:visible!important;position:fixed;inset:0;
+    background:#fff;color:#000;padding:2rem;z-index:99999;}
+  #printArea *{color:#000!important;}
+}
+
+/* FOOTER */
+footer{background:#111111;padding:4rem 2rem 1.5rem;border-top:1px solid var(--border);}
+.footer-grid{max-width:1200px;margin:0 auto;display:grid;
+  grid-template-columns:repeat(3,1fr);gap:3rem;margin-bottom:3rem;}
+.footer-logo-wrap{display:flex;align-items:center;gap:8px;margin-bottom:1rem;text-decoration:none;}
+.footer-tagline{color:var(--text-light);font-size:.9rem;line-height:1.6;margin-top:.5rem;}
+.footer-heading{font-family:var(--font-s);font-weight:700;font-size:1rem;color:var(--gold);
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:1.25rem;}
+.footer-links{list-style:none;}
+.footer-links li{margin-bottom:.6rem;}
+.footer-links a{color:var(--text-light);text-decoration:none;font-size:.9rem;transition:color .3s;}
+.footer-links a:hover{color:var(--gold);}
+.social-links{display:flex;gap:1rem;flex-wrap:wrap;}
+.social-links a{width:42px;height:42px;border:1px solid var(--border);display:flex;
+  align-items:center;justify-content:center;color:var(--text-light);text-decoration:none;
+  font-size:1.1rem;transition:all .3s;}
+.social-links a:hover{color:var(--gold);border-color:var(--gold);}
+.footer-bottom{max-width:1200px;margin:0 auto;padding-top:1.5rem;
+  border-top:1px solid var(--border);text-align:center;}
+.footer-bottom p{color:var(--text-light);font-size:.85rem;margin-bottom:.4rem;}
+.footer-bottom .disclaimer{font-style:italic;font-size:.78rem;color:#666;}
+.back-to-top{position:fixed;bottom:30px;right:30px;width:48px;height:48px;
+  background:var(--gold);border-radius:50%;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;z-index:999;opacity:0;pointer-events:none;
+  transition:all .3s;border:none;color:#000;font-size:1.1rem;}
+.back-to-top.visible{opacity:1;pointer-events:all;}
+.back-to-top:hover{background:var(--gold-hover);transform:translateY(-3px);}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.hidden{display:none!important;}
+
+@media(max-width:900px){.meal-grid{grid-template-columns:repeat(2,1fr);}
+  .nutrient-grid{grid-template-columns:1fr;}}
+@media(max-width:600px){
+  .meal-grid{grid-template-columns:1fr;}
+  .planner-row{grid-template-columns:1fr;}
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+  .mobile-menu{display:block;}
+  .footer-grid{grid-template-columns:1fr;gap:2rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <svg viewBox="0 0 24 24" fill="none"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10" fill="#FFD700"/></svg>
+    <span class="nav-logo-text">CNF</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="workouts.html">Daily Workouts</a></li>
+    <li><a href="diets.html" class="active">Healthy Diets</a></li>
+    <li><a href="goals.html">Fitness Goals</a></li>
+    <li><a href="lifestyle.html">Fitness Lifestyle</a></li>
+    <li><a href="gyms.html">Gyms Near Me</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="workouts.html">Daily Workouts</a>
+  <a href="diets.html" class="active">Healthy Diets</a>
+  <a href="goals.html">Fitness Goals</a>
+  <a href="lifestyle.html">Fitness Lifestyle</a>
+  <a href="gyms.html">Gyms Near Me</a>
+</div>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <h1>FUEL YOUR CHAMPION BODY</h1>
+  <p>Food is the foundation of every great performance. Discover expert meal plans crafted to power your goals — from lean muscle gain to peak endurance. What you eat is what you become.</p>
+</div>
+
+<!-- MEAL TABS SECTION -->
+<section class="section" style="background:var(--bg-primary);">
+  <div class="tabs-wrap">
+    <div class="tab-bar" id="tabBar">
+      <button class="tab-btn active" data-tab="breakfast">Breakfast</button>
+      <button class="tab-btn" data-tab="lunch">Lunch</button>
+      <button class="tab-btn" data-tab="supper">Supper</button>
+      <button class="tab-btn" data-tab="snacks">Snacks</button>
+      <button class="tab-btn" data-tab="preworkout">Pre-Workout</button>
+      <button class="tab-btn" data-tab="postworkout">Post-Workout</button>
+    </div>
+
+    <!-- BREAKFAST -->
+    <div class="meal-panel active" id="panel-breakfast">
+      <div class="meal-grid">
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🥣</div>
+          <div class="meal-name">Greek Yogurt Power Bowl</div>
+          <div class="meal-ingredients">Greek yogurt, mixed berries, granola, chia seeds, honey drizzle</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">HIGH PROTEIN</span>
+            <span class="badge-cal">~380 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('breakfast',0)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🍳</div>
+          <div class="meal-name">Egg White Veggie Scramble</div>
+          <div class="meal-ingredients">Egg whites, spinach, bell peppers, mushrooms, feta cheese</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">LOW FAT</span>
+            <span class="badge-cal">~290 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('breakfast',1)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🥑</div>
+          <div class="meal-name">Avocado Toast & Poached Eggs</div>
+          <div class="meal-ingredients">Whole-grain bread, avocado, 2 poached eggs, chili flakes, lemon</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">OMEGA-3</span>
+            <span class="badge-cal">~420 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('breakfast',2)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🥞</div>
+          <div class="meal-name">Oat Protein Pancakes</div>
+          <div class="meal-ingredients">Oats, banana, protein powder, egg, almond milk, blueberries</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">HIGH CARB</span>
+            <span class="badge-cal">~460 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('breakfast',3)">VIEW FULL RECIPE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LUNCH -->
+    <div class="meal-panel" id="panel-lunch">
+      <div class="meal-grid">
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🥗</div>
+          <div class="meal-name">Grilled Chicken Quinoa Bowl</div>
+          <div class="meal-ingredients">Grilled chicken breast, quinoa, kale, cherry tomatoes, tahini dressing</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">HIGH PROTEIN</span>
+            <span class="badge-cal">~520 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('lunch',0)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🐟</div>
+          <div class="meal-name">Tuna Niçoise Salad</div>
+          <div class="meal-ingredients">Canned tuna, green beans, boiled eggs, olives, tomatoes, Dijon vinaigrette</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">OMEGA-3</span>
+            <span class="badge-cal">~430 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('lunch',1)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🥙</div>
+          <div class="meal-name">Turkey & Veggie Wrap</div>
+          <div class="meal-ingredients">Whole-grain wrap, sliced turkey, hummus, cucumber, spinach, red onion</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">FIBER-RICH</span>
+            <span class="badge-cal">~390 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('lunch',2)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🍲</div>
+          <div class="meal-name">Lentil & Sweet Potato Stew</div>
+          <div class="meal-ingredients">Red lentils, sweet potato, coconut milk, cumin, turmeric, spinach</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">ANTIOXIDANT</span>
+            <span class="badge-cal">~480 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('lunch',3)">VIEW FULL RECIPE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUPPER -->
+    <div class="meal-panel" id="panel-supper">
+      <div class="meal-grid">
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🍗</div>
+          <div class="meal-name">Herb-Baked Salmon & Asparagus</div>
+          <div class="meal-ingredients">Salmon fillet, asparagus, olive oil, garlic, lemon, fresh dill</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">OMEGA-3</span>
+            <span class="badge-cal">~510 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('supper',0)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🥩</div>
+          <div class="meal-name">Lean Beef Stir-Fry</div>
+          <div class="meal-ingredients">Lean beef strips, broccoli, snap peas, soy sauce, ginger, brown rice</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">HIGH PROTEIN</span>
+            <span class="badge-cal">~580 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('supper',1)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🍝</div>
+          <div class="meal-name">Zucchini Noodle Bolognese</div>
+          <div class="meal-ingredients">Zucchini noodles, lean ground turkey, crushed tomatoes, basil, parmesan</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">LOW CARB</span>
+            <span class="badge-cal">~420 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('supper',2)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🥦</div>
+          <div class="meal-name">Grilled Tofu Buddha Bowl</div>
+          <div class="meal-ingredients">Firm tofu, brown rice, edamame, cucumber, avocado, sesame-miso dressing</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">FIBER-RICH</span>
+            <span class="badge-cal">~490 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('supper',3)">VIEW FULL RECIPE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SNACKS -->
+    <div class="meal-panel" id="panel-snacks">
+      <div class="meal-grid">
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🥜</div>
+          <div class="meal-name">Almond & Date Energy Balls</div>
+          <div class="meal-ingredients">Almonds, Medjool dates, oats, cocoa powder, coconut flakes</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">HIGH CARB</span>
+            <span class="badge-cal">~180 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('snacks',0)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🧀</div>
+          <div class="meal-name">Cottage Cheese & Berries</div>
+          <div class="meal-ingredients">Low-fat cottage cheese, strawberries, blueberries, flaxseeds, cinnamon</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">HIGH PROTEIN</span>
+            <span class="badge-cal">~160 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('snacks',1)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🥕</div>
+          <div class="meal-name">Hummus & Veggie Sticks</div>
+          <div class="meal-ingredients">Hummus, carrot sticks, celery, cucumber, bell pepper strips</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">FIBER-RICH</span>
+            <span class="badge-cal">~140 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('snacks',2)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🍌</div>
+          <div class="meal-name">Peanut Butter Banana Bites</div>
+          <div class="meal-ingredients">Banana, natural peanut butter, dark chocolate chips, granola</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">KETO</span>
+            <span class="badge-cal">~210 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('snacks',3)">VIEW FULL RECIPE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRE-WORKOUT -->
+    <div class="meal-panel" id="panel-preworkout">
+      <div class="meal-grid">
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🍌</div>
+          <div class="meal-name">Banana & Oat Fuel Bar</div>
+          <div class="meal-ingredients">Oats, banana, honey, peanut butter, flaxseeds</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">HIGH CARB</span>
+            <span class="badge-cal">~320 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('preworkout',0)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🥤</div>
+          <div class="meal-name">Beet & Berry Energizer Smoothie</div>
+          <div class="meal-ingredients">Beetroot, mixed berries, banana, spinach, coconut water, ginger</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">ANTIOXIDANT</span>
+            <span class="badge-cal">~280 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('preworkout',1)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🍚</div>
+          <div class="meal-name">Brown Rice & Chicken Light Bowl</div>
+          <div class="meal-ingredients">Brown rice, grilled chicken, steamed broccoli, soy sauce, sesame oil</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">HIGH CARB</span>
+            <span class="badge-cal">~450 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('preworkout',2)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">☕</div>
+          <div class="meal-name">Espresso Protein Shake</div>
+          <div class="meal-ingredients">Espresso shot, chocolate protein powder, almond milk, banana, ice</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">HIGH PROTEIN</span>
+            <span class="badge-cal">~240 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('preworkout',3)">VIEW FULL RECIPE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST-WORKOUT -->
+    <div class="meal-panel" id="panel-postworkout">
+      <div class="meal-grid">
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🥛</div>
+          <div class="meal-name">Chocolate Recovery Shake</div>
+          <div class="meal-ingredients">Chocolate whey protein, low-fat milk, banana, almond butter, oats</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">HIGH PROTEIN</span>
+            <span class="badge-cal">~410 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('postworkout',0)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🍱</div>
+          <div class="meal-name">Salmon & Sweet Potato Recovery Plate</div>
+          <div class="meal-ingredients">Baked salmon, mashed sweet potato, steamed greens, olive oil</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">OMEGA-3</span>
+            <span class="badge-cal">~560 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('postworkout',1)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🫘</div>
+          <div class="meal-name">Chickpea & Egg Power Bowl</div>
+          <div class="meal-ingredients">Chickpeas, boiled eggs, roasted peppers, feta, lemon-tahini dressing</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">FIBER-RICH</span>
+            <span class="badge-cal">~490 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('postworkout',2)">VIEW FULL RECIPE</button>
+        </div>
+        <div class="meal-card reveal">
+          <div class="meal-emoji">🍜</div>
+          <div class="meal-name">Turkey Mince Rice Noodle Bowl</div>
+          <div class="meal-ingredients">Lean turkey mince, rice noodles, bok choy, soy sauce, sesame, lime</div>
+          <div class="meal-badges">
+            <span class="badge-nutrient">HIGH PROTEIN</span>
+            <span class="badge-cal">~520 kcal</span>
+          </div>
+          <button class="btn-recipe" onclick="openRecipe('postworkout',3)">VIEW FULL RECIPE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NUTRIENT GUIDE -->
+<section class="nutrient-section">
+  <h2 class="section-heading reveal">YOUR DAILY NUTRIENT TARGETS</h2>
+  <div class="nutrient-grid">
+    <div class="nutrient-item reveal" data-pct="30">
+      <div class="nutrient-label">
+        <span class="nutrient-name">Protein</span>
+        <span class="nutrient-pct">30%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>
+      <div class="nutrient-desc">Essential for muscle repair and growth. Aim for 1.6–2.2g per kg of body weight per day for active individuals.</div>
+    </div>
+    <div class="nutrient-item reveal" data-pct="45">
+      <div class="nutrient-label">
+        <span class="nutrient-name">Carbohydrates</span>
+        <span class="nutrient-pct">45%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>
+      <div class="nutrient-desc">Your body's primary energy source. Prioritize complex carbs from oats, quinoa, sweet potatoes, and whole grains.</div>
+    </div>
+    <div class="nutrient-item reveal" data-pct="25">
+      <div class="nutrient-label">
+        <span class="nutrient-name">Healthy Fats</span>
+        <span class="nutrient-pct">25%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>
+      <div class="nutrient-desc">Critical for hormone production and joint health. Focus on avocados, nuts, seeds, and fatty fish like salmon.</div>
+    </div>
+    <div class="nutrient-item reveal" data-pct="60">
+      <div class="nutrient-label">
+        <span class="nutrient-name">Vitamins &amp; Minerals</span>
+        <span class="nutrient-pct">100%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>
+      <div class="nutrient-desc">Consume a rainbow of vegetables and fruits daily. Micronutrients support immune function, bone density, and energy metabolism.</div>
+    </div>
+    <div class="nutrient-item reveal" data-pct="70">
+      <div class="nutrient-label">
+        <span class="nutrient-name">Dietary Fiber</span>
+        <span class="nutrient-pct">70%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>
+      <div class="nutrient-desc">Target 25–38g daily from vegetables, legumes, and whole grains. Fiber supports digestion, satiety, and cardiovascular health.</div>
+    </div>
+    <div class="nutrient-item reveal" data-pct="80">
+      <div class="nutrient-label">
+        <span class="nutrient-name">Water Intake</span>
+        <span class="nutrient-pct">80%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>
+      <div class="nutrient-desc">Aim for at least 2.5–3.5 liters per day when training. Dehydration by just 2% impairs athletic performance significantly.</div>
+    </div>
+  </div>
+</section>
+
+<!-- MEAL PLANNER -->
+<section class="section" style="background:var(--bg-primary);">
+  <h2 class="section-heading reveal">BUILD YOUR DAILY MEAL PLAN</h2>
+  <div class="planner-section">
+    <div class="planner-card reveal">
+      <div class="planner-row">
+        <div>
+          <div class="planner-label">Breakfast</div>
+          <select class="planner-select" id="planBreakfast" onchange="updateCalories()">
+            <option value="380">Greek Yogurt Power Bowl (380 kcal)</option>
+            <option value="290">Egg White Veggie Scramble (290 kcal)</option>
+            <option value="420">Avocado Toast & Poached Eggs (420 kcal)</option>
+            <option value="460">Oat Protein Pancakes (460 kcal)</option>
+          </select>
+        </div>
+        <div>
+          <div class="planner-label">Lunch</div>
+          <select class="planner-select" id="planLunch" onchange="updateCalories()">
+            <option value="520">Grilled Chicken Quinoa Bowl (520 kcal)</option>
+            <option value="430">Tuna Niçoise Salad (430 kcal)</option>
+            <option value="390">Turkey & Veggie Wrap (390 kcal)</option>
+            <option value="480">Lentil & Sweet Potato Stew (480 kcal)</option>
+          </select>
+        </div>
+        <div>
+          <div class="planner-label">Supper</div>
+          <select class="planner-select" id="planSupper" onchange="updateCalories()">
+            <option value="510">Herb-Baked Salmon & Asparagus (510 kcal)</option>
+            <option value="580">Lean Beef Stir-Fry (580 kcal)</option>
+            <option value="420">Zucchini Noodle Bolognese (420 kcal)</option>
+            <option value="490">Grilled Tofu Buddha Bowl (490 kcal)</option>
+          </select>
+        </div>
+      </div>
+      <div class="calorie-total">
+        Total Estimated Calories: <span id="totalCal">1410</span> kcal
+      </div>
+      <button class="btn-gold" onclick="openPrintModal()" style="width:100%;text-align:center;">
+        SAVE &amp; PRINT PLAN
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- RECIPE MODAL -->
+<div class="modal-overlay hidden" id="recipeModal">
+  <div class="modal-box">
+    <div class="modal-topbar">
+      <h3 id="recipeModalTitle">Recipe</h3>
+      <button class="modal-close" onclick="closeRecipe()">✕</button>
+    </div>
+    <div class="modal-body" id="recipeModalBody"></div>
+  </div>
+</div>
+
+<!-- PRINT MODAL -->
+<div class="modal-overlay hidden" id="printModal">
+  <div class="modal-box" style="max-width:500px;">
+    <div class="modal-topbar">
+      <h3>Your CNF Meal Plan</h3>
+      <button class="modal-close" onclick="document.getElementById('printModal').classList.add('hidden')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="printArea">
+        <h2 style="font-family:var(--font-h);color:var(--gold);font-size:2rem;margin-bottom:1rem;">CNF DAILY MEAL PLAN</h2>
+        <div id="printContent"></div>
+        <p style="color:var(--text-light);font-size:.8rem;margin-top:1rem;font-style:italic;">
+          CNF is not a medical organization. Always consult a physician before starting any diet program.
+        </p>
+      </div>
+      <button class="btn-gold" onclick="window.print()" style="width:100%;margin-top:1rem;">PRINT PLAN</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <a href="index.html" class="footer-logo-wrap">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10" fill="#FFD700"/></svg>
+        <span style="font-family:var(--font-h);font-size:1.8rem;color:var(--gold);letter-spacing:2px;">CNF</span>
+      </a>
+      <p class="footer-tagline"><em>Train Hard. Live Strong. Champion Every Day.</em></p>
+    </div>
+    <div>
+      <h4 class="footer-heading">Quick Links</h4>
+      <ul class="footer-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="workouts.html">Daily Workouts</a></li>
+        <li><a href="diets.html">Healthy Diets</a></li>
+        <li><a href="goals.html">Fitness Goals</a></li>
+        <li><a href="lifestyle.html">Fitness Lifestyle</a></li>
+        <li><a href="gyms.html">Gyms Near Me</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="footer-heading">Follow CNF</h4>
+      <div class="social-links">
+        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+        <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Champions Nation Fitness. All Rights Reserved.</p>
+    <p class="disclaimer">CNF is not a medical organization. Always consult a physician before starting any fitness program.</p>
+  </div>
+</footer>
+<button class="back-to-top" id="backToTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+<script>
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  document.getElementById('backToTop').classList.toggle('visible', window.scrollY > 300);
+});
+document.getElementById('backToTop').addEventListener('click', () => window.scrollTo({top:0,behavior:'smooth'}));
+const hb = document.getElementById('hamburger');
+const mm = document.getElementById('mobileMenu');
+hb.addEventListener('click', () => { hb.classList.toggle('active'); mm.classList.toggle('open'); });
+mm.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { hb.classList.remove('active'); mm.classList.remove('open'); }));
+
+// SCROLL REVEAL
+const rObs = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), {threshold:.1});
+document.querySelectorAll('.reveal').forEach(el => rObs.observe(el));
+
+// NUTRIENT BARS
+const barObs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const pct = parseInt(entry.target.dataset.pct);
+      const fill = entry.target.querySelector('.bar-fill');
+      if (fill && !fill.dataset.animated) {
+        fill.dataset.animated = 'true';
+        setTimeout(() => { fill.style.width = pct + '%'; }, 200);
+      }
+    }
+  });
+}, { threshold: 0.4 });
+document.querySelectorAll('.nutrient-item').forEach(el => barObs.observe(el));
+
+// TABS
+document.getElementById('tabBar').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.meal-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+});
+
+// CALORIE TOTAL
+function updateCalories() {
+  const b = parseInt(document.getElementById('planBreakfast').value) || 0;
+  const l = parseInt(document.getElementById('planLunch').value) || 0;
+  const s = parseInt(document.getElementById('planSupper').value) || 0;
+  document.getElementById('totalCal').textContent = b + l + s;
+}
+updateCalories();
+
+// PRINT MODAL
+function openPrintModal() {
+  const bSel = document.getElementById('planBreakfast');
+  const lSel = document.getElementById('planLunch');
+  const sSel = document.getElementById('planSupper');
+  const total = parseInt(bSel.value) + parseInt(lSel.value) + parseInt(sSel.value);
+  document.getElementById('printContent').innerHTML = `
+    <table style="width:100%;border-collapse:collapse;font-size:.9rem;">
+      <tr style="border-bottom:1px solid #333;"><th style="text-align:left;padding:.5rem;color:#FFD700;">Meal</th><th style="text-align:right;padding:.5rem;color:#FFD700;">Calories</th></tr>
+      <tr style="border-bottom:1px solid #333;"><td style="padding:.5rem;">🌅 Breakfast: ${bSel.options[bSel.selectedIndex].text.split('(')[0]}</td><td style="text-align:right;padding:.5rem;">${bSel.value} kcal</td></tr>
+      <tr style="border-bottom:1px solid #333;"><td style="padding:.5rem;">☀️ Lunch: ${lSel.options[lSel.selectedIndex].text.split('(')[0]}</td><td style="text-align:right;padding:.5rem;">${lSel.value} kcal</td></tr>
+      <tr style="border-bottom:1px solid #333;"><td style="padding:.5rem;">🌙 Supper: ${sSel.options[sSel.selectedIndex].text.split('(')[0]}</td><td style="text-align:right;padding:.5rem;">${sSel.value} kcal</td></tr>
+      <tr><td style="padding:.5rem;font-weight:bold;color:#FFD700;">TOTAL</td><td style="text-align:right;padding:.5rem;font-weight:bold;color:#FFD700;">${total} kcal</td></tr>
+    </table>`;
+  document.getElementById('printModal').classList.remove('hidden');
+}
+
+// RECIPE DATA
+const recipeData = {
+  breakfast: [
+    { name:'Greek Yogurt Power Bowl', ingredients:['1 cup full-fat Greek yogurt','½ cup mixed berries (blueberries, raspberries, strawberries)','¼ cup granola','1 tbsp chia seeds','1 tsp raw honey'],
+      steps:['Add Greek yogurt to a bowl.','Layer mixed berries over the yogurt.','Sprinkle granola and chia seeds on top.','Drizzle honey over the entire bowl.','Serve immediately.'],
+      nutrition:{calories:'380 kcal',protein:'22g',carbs:'42g',fat:'10g',fiber:'6g',sugar:'18g'} },
+    { name:'Egg White Veggie Scramble', ingredients:['5 large egg whites','½ cup fresh spinach','¼ cup diced bell peppers','¼ cup sliced mushrooms','2 tbsp crumbled feta cheese'],
+      steps:['Whisk egg whites with a pinch of salt and pepper.','Heat a non-stick pan over medium heat with cooking spray.','Sauté bell peppers and mushrooms for 3 minutes.','Add spinach and cook for 1 minute until wilted.','Pour in egg whites and scramble until just set.','Top with feta and serve.'],
+      nutrition:{calories:'290 kcal',protein:'32g',carbs:'8g',fat:'6g',fiber:'2g',sugar:'4g'} },
+    { name:'Avocado Toast & Poached Eggs', ingredients:['2 slices whole-grain bread','1 ripe avocado','2 large eggs','½ tsp chili flakes','Juice of ½ lemon'],
+      steps:['Toast bread until golden.','Mash avocado with lemon juice, salt, and pepper.','Bring a pan of water to a gentle simmer; add a splash of vinegar.','Crack eggs into water and poach for 3 minutes.','Spread avocado over toast, top with eggs, sprinkle chili flakes.'],
+      nutrition:{calories:'420 kcal',protein:'18g',carbs:'38g',fat:'22g',fiber:'8g',sugar:'3g'} },
+    { name:'Oat Protein Pancakes', ingredients:['½ cup rolled oats','1 ripe banana','1 scoop vanilla protein powder','1 large egg','¼ cup almond milk'],
+      steps:['Blend all ingredients until smooth batter forms.','Heat non-stick pan over medium heat.','Pour ¼ cup of batter per pancake.','Cook 2-3 minutes per side until golden.','Stack and serve with fresh blueberries.'],
+      nutrition:{calories:'460 kcal',protein:'34g',carbs:'56g',fat:'8g',fiber:'6g',sugar:'14g'} }
+  ],
+  lunch: [
+    { name:'Grilled Chicken Quinoa Bowl', ingredients:['150g grilled chicken breast','½ cup cooked quinoa','2 cups kale, massaged','½ cup cherry tomatoes','3 tbsp tahini dressing'],
+      steps:['Season chicken breast with salt, pepper, and paprika.','Grill on a hot griddle pan for 6 minutes each side.','Massage kale with a little olive oil and lemon juice.','Assemble quinoa, kale, halved tomatoes, and sliced chicken.','Drizzle tahini dressing and serve.'],
+      nutrition:{calories:'520 kcal',protein:'48g',carbs:'38g',fat:'16g',fiber:'6g',sugar:'4g'} },
+    { name:'Tuna Niçoise Salad', ingredients:['1 can tuna in water','100g green beans, blanched','2 boiled eggs, halved','10 black olives','8 cherry tomatoes'],
+      steps:['Blanch green beans in boiling water for 3 minutes; drain and cool.','Arrange all ingredients on a platter.','Whisk together 1 tsp Dijon mustard, 2 tbsp olive oil, 1 tbsp red wine vinegar.','Drizzle dressing over salad and serve immediately.'],
+      nutrition:{calories:'430 kcal',protein:'38g',carbs:'16g',fat:'22g',fiber:'4g',sugar:'5g'} },
+    { name:'Turkey & Veggie Wrap', ingredients:['1 large whole-grain tortilla wrap','100g sliced turkey breast','2 tbsp hummus','½ cucumber, sliced','1 cup fresh spinach'],
+      steps:['Warm the wrap in a dry pan for 30 seconds.','Spread hummus evenly across the wrap.','Layer turkey, spinach, cucumber, and red onion.','Roll tightly and cut in half diagonally.','Serve with a side of fresh fruit.'],
+      nutrition:{calories:'390 kcal',protein:'32g',carbs:'42g',fat:'8g',fiber:'7g',sugar:'4g'} },
+    { name:'Lentil & Sweet Potato Stew', ingredients:['1 cup red lentils','1 medium sweet potato, diced','1 cup coconut milk','1 tsp ground cumin','1 tsp turmeric'],
+      steps:['Heat olive oil in a pot; add onion, garlic, cumin, and turmeric.','Add sweet potato and lentils; stir to coat.','Pour in coconut milk and 2 cups water.','Simmer 20–25 minutes until lentils are soft.','Stir in spinach; season and serve.'],
+      nutrition:{calories:'480 kcal',protein:'20g',carbs:'68g',fat:'12g',fiber:'14g',sugar:'8g'} }
+  ],
+  supper: [
+    { name:'Herb-Baked Salmon & Asparagus', ingredients:['200g salmon fillet','1 bunch asparagus','2 tbsp olive oil','3 garlic cloves, minced','1 tbsp fresh dill'],
+      steps:['Preheat oven to 200°C / 400°F.','Place salmon and asparagus on a lined baking tray.','Mix olive oil, garlic, lemon zest, and dill; brush over everything.','Season with salt and pepper.','Bake for 15–18 minutes until salmon flakes easily.'],
+      nutrition:{calories:'510 kcal',protein:'42g',carbs:'10g',fat:'32g',fiber:'4g',sugar:'3g'} },
+    { name:'Lean Beef Stir-Fry', ingredients:['200g lean beef strips','2 cups broccoli florets','1 cup snap peas','3 tbsp low-sodium soy sauce','1 tsp fresh ginger, grated'],
+      steps:['Heat a wok over very high heat with 1 tbsp sesame oil.','Sear beef strips for 2 minutes until browned; remove.','Stir-fry broccoli and snap peas for 3 minutes.','Return beef; add soy sauce, ginger, and garlic.','Toss everything together and serve over brown rice.'],
+      nutrition:{calories:'580 kcal',protein:'52g',carbs:'42g',fat:'18g',fiber:'6g',sugar:'5g'} },
+    { name:'Zucchini Noodle Bolognese', ingredients:['3 medium zucchinis, spiralized','300g lean ground turkey','1 can crushed tomatoes','1 tsp dried basil','20g parmesan, grated'],
+      steps:['Brown turkey in a pan with olive oil, garlic, and onion.','Add crushed tomatoes, basil, oregano; simmer 20 minutes.','Salt zucchini noodles briefly and pat dry.','Toss noodles in the hot bolognese sauce.','Plate and finish with grated parmesan.'],
+      nutrition:{calories:'420 kcal',protein:'44g',carbs:'22g',fat:'14g',fiber:'5g',sugar:'9g'} },
+    { name:'Grilled Tofu Buddha Bowl', ingredients:['200g firm tofu, pressed and cubed','½ cup cooked brown rice','½ cup shelled edamame','½ avocado, sliced','2 tbsp sesame-miso dressing'],
+      steps:['Marinate tofu in soy sauce and sesame oil for 20 minutes.','Grill tofu cubes on a griddle pan 3 minutes per side.','Assemble bowl: rice base, then edamame, cucumber, avocado.','Place tofu on top.','Drizzle sesame-miso dressing and sprinkle sesame seeds.'],
+      nutrition:{calories:'490 kcal',protein:'26g',carbs:'48g',fat:'20g',fiber:'9g',sugar:'4g'} }
+  ],
+  snacks: [
+    { name:'Almond & Date Energy Balls', ingredients:['1 cup almonds','8 Medjool dates, pitted','½ cup oats','2 tbsp cocoa powder','¼ cup shredded coconut'],
+      steps:['Process almonds in a food processor until finely ground.','Add dates; blend until sticky mixture forms.','Mix in oats and cocoa powder by hand.','Roll into 12 equal balls; coat in shredded coconut.','Refrigerate for 30 minutes before serving.'],
+      nutrition:{calories:'180 kcal',protein:'5g',carbs:'24g',fat:'8g',fiber:'3g',sugar:'14g'} },
+    { name:'Cottage Cheese & Berries', ingredients:['1 cup low-fat cottage cheese','½ cup strawberries, sliced','¼ cup blueberries','1 tbsp ground flaxseeds','½ tsp cinnamon'],
+      steps:['Spoon cottage cheese into a serving bowl.','Top with fresh strawberries and blueberries.','Sprinkle ground flaxseeds and cinnamon.','Serve immediately as a post-workout snack or light dessert.'],
+      nutrition:{calories:'160 kcal',protein:'22g',carbs:'14g',fat:'3g',fiber:'3g',sugar:'10g'} },
+    { name:'Hummus & Veggie Sticks', ingredients:['4 tbsp hummus','2 large carrots, cut into sticks','3 celery stalks, cut','½ cucumber, sliced','½ red bell pepper, cut into strips'],
+      steps:['Place hummus in a small bowl in the center of a plate.','Arrange vegetable sticks around the hummus.','Optional: sprinkle paprika and drizzle olive oil on hummus.','Serve as a snack or appetizer.'],
+      nutrition:{calories:'140 kcal',protein:'6g',carbs:'18g',fat:'5g',fiber:'5g',sugar:'6g'} },
+    { name:'Peanut Butter Banana Bites', ingredients:['1 large banana','2 tbsp natural peanut butter','1 tbsp dark chocolate chips','1 tbsp granola'],
+      steps:['Slice banana into 1cm rounds.','Spread a small amount of peanut butter on each slice.','Top with a dark chocolate chip and pinch of granola.','Arrange on a plate and serve immediately.'],
+      nutrition:{calories:'210 kcal',protein:'6g',carbs:'28g',fat:'9g',fiber:'3g',sugar:'15g'} }
+  ],
+  preworkout: [
+    { name:'Banana & Oat Fuel Bar', ingredients:['1 cup oats','2 ripe bananas','2 tbsp honey','2 tbsp peanut butter','1 tbsp ground flaxseeds'],
+      steps:['Preheat oven to 180°C / 350°F.','Mash bananas; mix with all other ingredients.','Spread into a lined baking tin.','Bake for 20 minutes until golden.','Cool; cut into bars. Store in fridge up to 5 days.'],
+      nutrition:{calories:'320 kcal',protein:'8g',carbs:'54g',fat:'8g',fiber:'5g',sugar:'20g'} },
+    { name:'Beet & Berry Energizer Smoothie', ingredients:['1 small cooked beetroot','1 cup mixed frozen berries','1 banana','1 cup coconut water','½ tsp grated ginger'],
+      steps:['Add all ingredients to a high-speed blender.','Blend on high for 60 seconds until completely smooth.','Taste; add honey if needed.','Pour into a large glass and drink 45 minutes before training.'],
+      nutrition:{calories:'280 kcal',protein:'4g',carbs:'62g',fat:'2g',fiber:'8g',sugar:'36g'} },
+    { name:'Brown Rice & Chicken Light Bowl', ingredients:['½ cup cooked brown rice','100g grilled chicken breast','1 cup steamed broccoli','1 tbsp low-sodium soy sauce','1 tsp sesame oil'],
+      steps:['Cook brown rice ahead of time; portion ½ cup.','Season and grill chicken; slice thinly.','Steam broccoli florets until tender-crisp.','Assemble bowl; drizzle soy sauce and sesame oil.','Eat 1–1.5 hours before your workout.'],
+      nutrition:{calories:'450 kcal',protein:'38g',carbs:'48g',fat:'8g',fiber:'5g',sugar:'2g'} },
+    { name:'Espresso Protein Shake', ingredients:['1 shot espresso (cooled)','1 scoop chocolate protein powder','1 cup unsweetened almond milk','1 banana','4–5 ice cubes'],
+      steps:['Brew espresso and allow to cool for 5 minutes.','Add all ingredients to a blender.','Blend for 45 seconds until frothy and smooth.','Drink 30 minutes before workout for an energizing boost.'],
+      nutrition:{calories:'240 kcal',protein:'28g',carbs:'26g',fat:'4g',fiber:'3g',sugar:'12g'} }
+  ],
+  postworkout: [
+    { name:'Chocolate Recovery Shake', ingredients:['1.5 scoops chocolate whey protein','1 cup low-fat milk','1 banana','1 tbsp almond butter','2 tbsp rolled oats'],
+      steps:['Add all ingredients to a blender.','Blend on high for 45 seconds until creamy.','Pour into a shaker or glass.','Drink within 30 minutes post-workout for optimal muscle recovery.'],
+      nutrition:{calories:'410 kcal',protein:'46g',carbs:'42g',fat:'8g',fiber:'3g',sugar:'20g'} },
+    { name:'Salmon & Sweet Potato Recovery Plate', ingredients:['180g baked salmon','1 medium sweet potato','1 cup steamed spinach or kale','1 tbsp olive oil','Salt, pepper, and lemon'],
+      steps:['Bake salmon at 200°C for 15 minutes seasoned with lemon and herbs.','Bake or microwave sweet potato until fluffy.','Steam or sauté greens with a little garlic.','Plate together; drizzle with olive oil and season.','Eat within 45 minutes of finishing your workout.'],
+      nutrition:{calories:'560 kcal',protein:'44g',carbs:'46g',fat:'20g',fiber:'7g',sugar:'10g'} },
+    { name:'Chickpea & Egg Power Bowl', ingredients:['1 can chickpeas, drained','2 boiled eggs, halved','½ cup roasted peppers','50g feta cheese','3 tbsp lemon-tahini dressing'],
+      steps:['Drain and rinse chickpeas; pat dry.','Roast chickpeas at 200°C for 20 minutes with olive oil and paprika.','Assemble bowl with roasted chickpeas, eggs, and peppers.','Crumble feta on top.','Drizzle generously with lemon-tahini dressing.'],
+      nutrition:{calories:'490 kcal',protein:'30g',carbs:'46g',fat:'20g',fiber:'10g',sugar:'6g'} },
+    { name:'Turkey Mince Rice Noodle Bowl', ingredients:['200g lean turkey mince','100g rice noodles','2 cups bok choy','2 tbsp low-sodium soy sauce','1 tsp sesame seeds'],
+      steps:['Cook rice noodles per packet instructions; drain.','Brown turkey mince with garlic and ginger in a wok.','Add bok choy; cook 2 minutes.','Add noodles and soy sauce; toss to combine.','Finish with sesame seeds and a squeeze of lime.'],
+      nutrition:{calories:'520 kcal',protein:'46g',carbs:'54g',fat:'10g',fiber:'4g',sugar:'5g'} }
+  ]
+};
+
+function openRecipe(tab, idx) {
+  const r = recipeData[tab][idx];
+  document.getElementById('recipeModalTitle').textContent = r.name;
+  document.getElementById('recipeModalBody').innerHTML = `
+    <h4>Ingredients</h4>
+    <ul>${r.ingredients.map(i => `<li>${i}</li>`).join('')}</ul>
+    <h4>Preparation</h4>
+    <ol>${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    <h4>Nutrition Facts (per serving)</h4>
+    <table class="nutrition-table">
+      <tr><th>Nutrient</th><th>Amount</th></tr>
+      <tr><td>Calories</td><td>${r.nutrition.calories}</td></tr>
+      <tr><td>Protein</td><td>${r.nutrition.protein}</td></tr>
+      <tr><td>Carbohydrates</td><td>${r.nutrition.carbs}</td></tr>
+      <tr><td>Fat</td><td>${r.nutrition.fat}</td></tr>
+      <tr><td>Fiber</td><td>${r.nutrition.fiber}</td></tr>
+      <tr><td>Sugar</td><td>${r.nutrition.sugar}</td></tr>
+    </table>`;
+  document.getElementById('recipeModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeRecipe() {
+  document.getElementById('recipeModal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+document.getElementById('recipeModal').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('recipeModal')) closeRecipe();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeRecipe();
+    document.getElementById('printModal').classList.add('hidden');
+  }
+});
+</script>
+</body>
+</html>

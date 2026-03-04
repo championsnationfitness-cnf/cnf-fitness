@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Workouts – Champions Nation Fitness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+:root {
+  --bg-primary:#0a0a0a;--bg-secondary:#1a1a1a;--bg-card:#222222;
+  --gold:#FFD700;--gold-hover:#DAA520;--text-light:#aaaaaa;
+  --border:#333333;--white:#ffffff;
+  --font-h:'Bebas Neue',cursive;--font-s:'Rajdhani',sans-serif;--font-b:'Roboto',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg-primary);color:var(--white);font-family:var(--font-b);overflow-x:hidden;}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;width:100%;background:var(--bg-primary);z-index:1000;
+  padding:0 2rem;height:70px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:2px solid transparent;transition:border-color .3s,box-shadow .3s;}
+.navbar.scrolled{border-bottom-color:var(--gold);box-shadow:0 2px 20px rgba(255,215,0,.15);}
+.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none;}
+.nav-logo svg{width:28px;height:28px;}
+.nav-logo-text{font-family:var(--font-h);font-size:2rem;color:var(--gold);letter-spacing:2px;}
+.nav-links{display:flex;align-items:center;gap:2rem;list-style:none;}
+.nav-links a{color:var(--white);text-decoration:none;font-family:var(--font-s);font-weight:600;
+  font-size:.9rem;letter-spacing:1px;text-transform:uppercase;position:relative;padding-bottom:4px;
+  transition:color .3s;}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;
+  background:var(--gold);transition:width .3s;}
+.nav-links a:hover,.nav-links a.active{color:var(--gold);}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%;}
+.hamburger{display:none;flex-direction:column;cursor:pointer;gap:5px;padding:5px;
+  background:none;border:none;}
+.hamburger span{display:block;width:25px;height:2px;background:var(--white);transition:all .3s;}
+.hamburger.active span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.active span:nth-child(2){opacity:0;}
+.hamburger.active span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.mobile-menu{display:none;position:fixed;top:70px;left:0;width:100%;background:var(--bg-secondary);
+  max-height:0;overflow:hidden;transition:max-height .4s ease;z-index:999;
+  border-bottom:2px solid var(--gold);}
+.mobile-menu.open{max-height:400px;}
+.mobile-menu a{display:block;padding:.75rem 2rem;color:var(--white);text-decoration:none;
+  font-family:var(--font-s);font-weight:600;font-size:1rem;letter-spacing:1px;
+  text-transform:uppercase;border-bottom:1px solid var(--border);transition:color .3s,background .3s;}
+.mobile-menu a:hover,.mobile-menu a.active{color:var(--gold);background:rgba(255,215,0,.05);}
+
+/* PAGE HERO */
+.page-hero{padding:120px 2rem 60px;text-align:center;
+  background:radial-gradient(ellipse at center,rgba(255,215,0,.1) 0%,var(--bg-primary) 70%);}
+.page-hero h1{font-family:var(--font-h);font-size:clamp(2.5rem,7vw,5rem);color:var(--gold);
+  letter-spacing:4px;text-shadow:0 0 20px rgba(255,215,0,.3);}
+.page-hero p{font-family:var(--font-s);font-size:1.1rem;color:var(--text-light);margin-top:.75rem;}
+
+/* SEARCH & FILTER */
+.controls-bar{background:var(--bg-secondary);padding:1.5rem 2rem;
+  border-bottom:1px solid var(--border);position:sticky;top:70px;z-index:90;}
+.controls-inner{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:1rem;
+  align-items:center;}
+.search-wrap{position:relative;flex:1;min-width:220px;}
+.search-wrap i{position:absolute;left:1rem;top:50%;transform:translateY(-50%);
+  color:var(--text-light);}
+.search-input{width:100%;padding:.75rem 1rem .75rem 2.8rem;background:var(--bg-card);
+  border:1px solid var(--border);color:var(--white);font-family:var(--font-b);font-size:.95rem;
+  outline:none;transition:border-color .3s;}
+.search-input:focus{border-color:var(--gold);}
+.search-input::placeholder{color:var(--text-light);}
+.filter-pills{display:flex;gap:.5rem;flex-wrap:wrap;}
+.pill{padding:.45rem 1.1rem;background:transparent;border:1px solid var(--border);
+  color:var(--text-light);font-family:var(--font-s);font-size:.85rem;font-weight:600;
+  letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .3s;}
+.pill:hover,.pill.active{background:var(--gold);border-color:var(--gold);color:#000;}
+.result-count{color:var(--text-light);font-family:var(--font-s);font-size:.9rem;white-space:nowrap;}
+
+/* SPINNER OVERLAY */
+.spinner-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;}
+.spinner{width:56px;height:56px;border:4px solid var(--border);border-top-color:var(--gold);
+  border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner-text{font-family:var(--font-s);font-size:1rem;color:var(--text-light);letter-spacing:1px;}
+
+/* ERROR CARD */
+.error-card{max-width:500px;margin:4rem auto;background:var(--bg-card);border:1px solid #c0392b;
+  padding:2rem;text-align:center;}
+.error-card i{font-size:2.5rem;color:#c0392b;margin-bottom:1rem;}
+.error-card p{color:var(--text-light);margin-bottom:1.5rem;line-height:1.6;}
+.hidden{display:none!important;}
+
+/* VIDEO GRID */
+.video-section{padding:2rem;max-width:1400px;margin:0 auto;}
+.video-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;}
+.no-results{text-align:center;padding:4rem;color:var(--text-light);
+  font-family:var(--font-s);font-size:1.1rem;}
+
+/* VIDEO CARD */
+.video-card{background:var(--bg-card);border:1px solid var(--border);cursor:pointer;
+  transition:all .3s;overflow:hidden;}
+.video-card:hover{border-color:var(--gold);transform:translateY(-4px);
+  box-shadow:0 10px 30px rgba(255,215,0,.15);}
+.thumb-wrap{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--bg-secondary);}
+.thumb-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+.video-card:hover .thumb-wrap img{transform:scale(1.05);}
+.thumb-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  background:var(--bg-secondary);}
+.thumb-placeholder svg{width:40px;height:40px;opacity:.4;}
+.play-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;
+  align-items:center;justify-content:center;opacity:0;transition:opacity .3s;}
+.video-card:hover .play-overlay{opacity:1;}
+.play-overlay i{font-size:3rem;color:var(--gold);}
+.cat-badge{position:absolute;top:8px;right:8px;background:var(--gold);color:#000;
+  font-family:var(--font-s);font-size:.7rem;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;padding:.25rem .6rem;}
+.dur-badge{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.75);color:var(--white);
+  font-family:var(--font-b);font-size:.75rem;padding:.2rem .5rem;}
+.card-info{padding:.85rem;}
+.card-title{font-family:var(--font-s);font-size:1rem;font-weight:700;color:var(--white);
+  line-height:1.4;}
+
+/* VIDEO MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:3000;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  overflow-y:auto;padding:2rem 1rem;}
+.modal-box{width:90vw;max-width:960px;background:#111;border:1px solid var(--border);}
+.modal-topbar{display:flex;align-items:center;justify-content:space-between;
+  padding:.85rem 1.25rem;background:#0a0a0a;border-bottom:1px solid var(--border);}
+.modal-brand{display:flex;align-items:center;gap:6px;}
+.modal-brand svg{width:22px;height:22px;}
+.modal-brand-text{font-family:var(--font-h);font-size:1.4rem;color:var(--gold);letter-spacing:2px;}
+.modal-video-title{font-family:var(--font-s);font-weight:600;color:var(--white);
+  font-size:.95rem;flex:1;text-align:center;padding:0 1rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.modal-close{background:none;border:none;color:var(--gold);font-size:1.4rem;cursor:pointer;
+  padding:.2rem .5rem;transition:color .3s;}
+.modal-close:hover{color:var(--gold-hover);}
+.player-area{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;background:#000;}
+.player-area iframe,.player-area video{position:absolute;top:0;left:0;width:100%;height:100%;}
+
+/* Custom Video Controls */
+.custom-controls{background:#0d0d0d;padding:.7rem 1rem;display:flex;
+  flex-wrap:wrap;align-items:center;gap:.75rem;border-top:1px solid var(--border);}
+.ctrl-btn{background:none;border:none;color:var(--gold);font-size:1.1rem;cursor:pointer;
+  padding:.2rem .4rem;transition:color .3s;}
+.ctrl-btn:hover{color:var(--gold-hover);}
+.progress-wrap{flex:1;min-width:80px;height:5px;background:var(--border);
+  cursor:pointer;position:relative;border-radius:2px;}
+.progress-fill{height:100%;background:var(--gold);border-radius:2px;
+  pointer-events:none;transition:width .1s linear;}
+.time-display{font-family:var(--font-b);font-size:.8rem;color:var(--text-light);white-space:nowrap;}
+.volume-wrap{display:flex;align-items:center;gap:.4rem;}
+.volume-slider{-webkit-appearance:none;appearance:none;width:70px;height:4px;
+  background:var(--border);outline:none;border-radius:2px;cursor:pointer;}
+.volume-slider::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;
+  border-radius:50%;background:var(--gold);cursor:pointer;}
+
+/* Up Next */
+.upnext-section{padding:1rem 1.25rem;border-top:1px solid var(--border);}
+.upnext-label{font-family:var(--font-s);font-size:.85rem;color:var(--gold);
+  font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:.75rem;}
+.upnext-strip{display:flex;gap:.75rem;overflow-x:auto;padding-bottom:.5rem;}
+.upnext-strip::-webkit-scrollbar{height:4px;}
+.upnext-strip::-webkit-scrollbar-track{background:var(--border);}
+.upnext-strip::-webkit-scrollbar-thumb{background:var(--gold);}
+.upnext-card{flex:0 0 130px;cursor:pointer;transition:opacity .2s;}
+.upnext-card:hover{opacity:.8;}
+.upnext-thumb{width:130px;height:73px;object-fit:cover;background:var(--bg-secondary);
+  display:block;}
+.upnext-title{font-family:var(--font-s);font-size:.75rem;color:var(--text-light);
+  margin-top:.3rem;line-height:1.3;}
+
+/* FOOTER */
+footer{background:#111111;padding:4rem 2rem 1.5rem;border-top:1px solid var(--border);}
+.footer-grid{max-width:1200px;margin:0 auto;display:grid;
+  grid-template-columns:repeat(3,1fr);gap:3rem;margin-bottom:3rem;}
+.footer-logo-wrap{display:flex;align-items:center;gap:8px;margin-bottom:1rem;text-decoration:none;}
+.footer-tagline{color:var(--text-light);font-size:.9rem;line-height:1.6;margin-top:.5rem;}
+.footer-heading{font-family:var(--font-s);font-weight:700;font-size:1rem;color:var(--gold);
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:1.25rem;}
+.footer-links{list-style:none;}
+.footer-links li{margin-bottom:.6rem;}
+.footer-links a{color:var(--text-light);text-decoration:none;font-size:.9rem;transition:color .3s;}
+.footer-links a:hover{color:var(--gold);}
+.social-links{display:flex;gap:1rem;flex-wrap:wrap;}
+.social-links a{width:42px;height:42px;border:1px solid var(--border);display:flex;
+  align-items:center;justify-content:center;color:var(--text-light);text-decoration:none;
+  font-size:1.1rem;transition:all .3s;}
+.social-links a:hover{color:var(--gold);border-color:var(--gold);}
+.footer-bottom{max-width:1200px;margin:0 auto;padding-top:1.5rem;
+  border-top:1px solid var(--border);text-align:center;}
+.footer-bottom p{color:var(--text-light);font-size:.85rem;margin-bottom:.4rem;}
+.footer-bottom .disclaimer{font-style:italic;font-size:.78rem;color:#666;}
+.back-to-top{position:fixed;bottom:30px;right:30px;width:48px;height:48px;
+  background:var(--gold);border-radius:50%;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;z-index:999;opacity:0;pointer-events:none;
+  transition:all .3s;border:none;color:#000;font-size:1.1rem;}
+.back-to-top.visible{opacity:1;pointer-events:all;}
+.back-to-top:hover{background:var(--gold-hover);transform:translateY(-3px);}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+@media(max-width:1200px){.video-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:900px){.video-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:600px){
+  .video-grid{grid-template-columns:1fr;}
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+  .mobile-menu{display:block;}
+  .footer-grid{grid-template-columns:1fr;gap:2rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <svg viewBox="0 0 24 24" fill="none"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10" fill="#FFD700"/></svg>
+    <span class="nav-logo-text">CNF</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="workouts.html" class="active">Daily Workouts</a></li>
+    <li><a href="diets.html">Healthy Diets</a></li>
+    <li><a href="goals.html">Fitness Goals</a></li>
+    <li><a href="lifestyle.html">Fitness Lifestyle</a></li>
+    <li><a href="gyms.html">Gyms Near Me</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="workouts.html" class="active">Daily Workouts</a>
+  <a href="diets.html">Healthy Diets</a>
+  <a href="goals.html">Fitness Goals</a>
+  <a href="lifestyle.html">Fitness Lifestyle</a>
+  <a href="gyms.html">Gyms Near Me</a>
+</div>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <h1>DAILY WORKOUTS</h1>
+  <p>Stream hundreds of expert-crafted workout videos. Filter by category. Train like a champion.</p>
+</div>
+
+<!-- SPINNER OVERLAY -->
+<div class="spinner-overlay" id="spinnerOverlay">
+  <div class="spinner"></div>
+  <div class="spinner-text">Loading workouts…</div>
+</div>
+
+<!-- ERROR CARD -->
+<div class="video-section">
+  <div class="error-card hidden" id="errorCard">
+    <i class="fas fa-exclamation-triangle"></i>
+    <p>Could not load workout data from Google Sheets. Please check your CSV URL or your internet connection and try again.</p>
+    <button class="btn-gold" onclick="loadWorkouts()">RETRY</button>
+  </div>
+</div>
+
+<!-- SEARCH & FILTER -->
+<div class="controls-bar hidden" id="controlsBar">
+  <div class="controls-inner">
+    <div class="search-wrap">
+      <i class="fas fa-search"></i>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search workouts by title…">
+    </div>
+    <div class="filter-pills" id="filterPills">
+      <button class="pill active" data-cat="All">All</button>
+      <button class="pill" data-cat="Cardio">Cardio</button>
+      <button class="pill" data-cat="HIIT">HIIT</button>
+      <button class="pill" data-cat="Strength">Strength</button>
+      <button class="pill" data-cat="Yoga">Yoga</button>
+      <button class="pill" data-cat="Stretching">Stretching</button>
+    </div>
+    <span class="result-count" id="resultCount"></span>
+  </div>
+</div>
+
+<!-- VIDEO GRID -->
+<div class="video-section">
+  <div class="video-grid" id="videoGrid"></div>
+  <div class="no-results hidden" id="noResults">
+    <i class="fas fa-search" style="font-size:2.5rem;color:var(--gold);display:block;margin-bottom:1rem;"></i>
+    No workouts match your search. Try a different keyword or category.
+  </div>
+</div>
+
+<!-- VIDEO MODAL -->
+<div class="modal-overlay hidden" id="videoModal">
+  <div class="modal-box" id="modalBox">
+    <div class="modal-topbar">
+      <div class="modal-brand">
+        <svg viewBox="0 0 24 24" fill="none"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10" fill="#FFD700"/></svg>
+        <span class="modal-brand-text">CNF</span>
+      </div>
+      <div class="modal-video-title" id="modalTitle">Loading…</div>
+      <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    </div>
+    <div class="player-area" id="playerArea"></div>
+    <div class="custom-controls hidden" id="customControls">
+      <button class="ctrl-btn" id="playPauseBtn" aria-label="Play/Pause"><i class="fas fa-play"></i></button>
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+      <div class="volume-wrap">
+        <button class="ctrl-btn" id="muteBtn" aria-label="Mute"><i class="fas fa-volume-up"></i></button>
+        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.05" value="1">
+      </div>
+      <button class="ctrl-btn" id="fsBtn" aria-label="Fullscreen"><i class="fas fa-expand"></i></button>
+    </div>
+    <div class="upnext-section">
+      <div class="upnext-label">Up Next</div>
+      <div class="upnext-strip" id="upNextStrip"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <a href="index.html" class="footer-logo-wrap">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10" fill="#FFD700"/></svg>
+        <span style="font-family:var(--font-h);font-size:1.8rem;color:var(--gold);letter-spacing:2px;">CNF</span>
+      </a>
+      <p class="footer-tagline"><em>Train Hard. Live Strong. Champion Every Day.</em></p>
+    </div>
+    <div>
+      <h4 class="footer-heading">Quick Links</h4>
+      <ul class="footer-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="workouts.html">Daily Workouts</a></li>
+        <li><a href="diets.html">Healthy Diets</a></li>
+        <li><a href="goals.html">Fitness Goals</a></li>
+        <li><a href="lifestyle.html">Fitness Lifestyle</a></li>
+        <li><a href="gyms.html">Gyms Near Me</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="footer-heading">Follow CNF</h4>
+      <div class="social-links">
+        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+        <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Champions Nation Fitness. All Rights Reserved.</p>
+    <p class="disclaimer">CNF is not a medical organization. Always consult a physician before starting any fitness program.</p>
+  </div>
+</footer>
+<button class="back-to-top" id="backToTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+<script>
+// ════════════════════════════════════════════════════════
+// CONFIGURATION — paste your Google Sheets CSV export URL below
+// ════════════════════════════════════════════════════════
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSkNH9PBUYxIehzTrGiTyxqYvx4gC7zJZsSnQk4MQF96mOzn17i9AtayLb3RfhuX9pIbifQWJ1rg4Ec/pub?gid=0&single=true&output=csv";
+
+// Demo data used when SHEET_CSV_URL is not configured
+const DEMO_VIDEOS = [
+  { url:"https://www.youtube.com/watch?v=oAPCPjnU1wA", thumb:"", title:"Full Body HIIT Workout – No Equipment", category:"HIIT", duration:"20:00" },
+  { url:"https://www.youtube.com/watch?v=ml6cT4AZdqI", thumb:"", title:"Morning Cardio Burn", category:"Cardio", duration:"30:00" },
+  { url:"https://www.youtube.com/watch?v=IODxDxX7oi4", thumb:"", title:"Beginner Strength Training", category:"Strength", duration:"25:00" },
+  { url:"https://www.youtube.com/watch?v=v7AYKMP6rOE", thumb:"", title:"Yoga for Beginners – Full Flow", category:"Yoga", duration:"40:00" },
+  { url:"https://www.youtube.com/watch?v=sTANio_2E0Q", thumb:"", title:"Total Body Stretching Routine", category:"Stretching", duration:"15:00" },
+  { url:"https://www.youtube.com/watch?v=H0r_5IQZT7M", thumb:"", title:"Advanced HIIT Cardio Blast", category:"HIIT", duration:"35:00" },
+  { url:"https://www.youtube.com/watch?v=ZqhSN_1fmWE", thumb:"", title:"Upper Body Strength Circuit", category:"Strength", duration:"28:00" },
+  { url:"https://www.youtube.com/watch?v=g_tea8ZNk5A", thumb:"", title:"Evening Wind-Down Yoga", category:"Yoga", duration:"22:00" },
+  { url:"https://www.youtube.com/watch?v=BH4OARn9nRw", thumb:"", title:"Treadmill Interval Cardio", category:"Cardio", duration:"18:00" },
+  { url:"https://www.youtube.com/watch?v=dhD-oS9s6go", thumb:"", title:"Deep Stretch & Flexibility", category:"Stretching", duration:"12:00" },
+  { url:"https://www.youtube.com/watch?v=Mvo2snJGhtM", thumb:"", title:"Core & Abs HIIT Challenge", category:"HIIT", duration:"16:00" },
+  { url:"https://www.youtube.com/watch?v=hFbIYbnzFSM", thumb:"", title:"Leg Day Strength Workout", category:"Strength", duration:"32:00" },
+];
+
+let allVideos = [];
+let activeCategory = 'All';
+let currentVideoIndex = 0;
+let videoEl = null;
+
+// NAVBAR SCROLL
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  document.getElementById('backToTop').classList.toggle('visible', window.scrollY > 300);
+});
+document.getElementById('backToTop').addEventListener('click', () => window.scrollTo({ top:0, behavior:'smooth' }));
+
+// HAMBURGER
+const hb = document.getElementById('hamburger');
+const mm = document.getElementById('mobileMenu');
+hb.addEventListener('click', () => { hb.classList.toggle('active'); mm.classList.toggle('open'); });
+mm.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { hb.classList.remove('active'); mm.classList.remove('open'); }));
+
+// SCROLL REVEAL
+const rObs = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), {threshold:.1});
+document.querySelectorAll('.reveal').forEach(el => rObs.observe(el));
+
+// ─── LOAD WORKOUTS ───
+function loadWorkouts() {
+  document.getElementById('spinnerOverlay').classList.remove('hidden');
+  document.getElementById('errorCard').classList.add('hidden');
+  document.getElementById('controlsBar').classList.add('hidden');
+  document.getElementById('videoGrid').innerHTML = '';
+
+  if (!SHEET_CSV_URL || SHEET_CSV_URL === 'YOUR_GOOGLE_SHEET_CSV_EXPORT_URL_HERE') {
+    allVideos = DEMO_VIDEOS;
+    renderVideos(allVideos);
+    document.getElementById('spinnerOverlay').classList.add('hidden');
+    document.getElementById('controlsBar').classList.remove('hidden');
+    return;
+  }
+
+  Papa.parse(SHEET_CSV_URL, {
+    download: true,
+    header: false,
+    skipEmptyLines: true,
+    complete: (results) => {
+      allVideos = results.data.slice(1).map(row => ({
+        url:      row[0] ? row[0].trim() : '',
+        thumb:    row[1] ? row[1].trim() : '',
+        title:    row[2] ? row[2].trim() : 'Untitled Workout',
+        category: row[3] ? row[3].trim() : 'General',
+        duration: row[4] ? row[4].trim() : ''
+      })).filter(v => v.url);
+      renderVideos(allVideos);
+      document.getElementById('spinnerOverlay').classList.add('hidden');
+      document.getElementById('controlsBar').classList.remove('hidden');
+    },
+    error: () => {
+      document.getElementById('spinnerOverlay').classList.add('hidden');
+      document.getElementById('errorCard').classList.remove('hidden');
+    }
+  });
+}
+
+// ─── RENDER VIDEOS ───
+function renderVideos(videos) {
+  const grid = document.getElementById('videoGrid');
+  const noRes = document.getElementById('noResults');
+  grid.innerHTML = '';
+  const filtered = filterVideos(videos);
+  document.getElementById('resultCount').textContent = `${filtered.length} video${filtered.length !== 1 ? 's' : ''} found`;
+
+  if (filtered.length === 0) {
+    noRes.classList.remove('hidden');
+    return;
+  }
+  noRes.classList.add('hidden');
+
+  filtered.forEach((v, i) => {
+    const actualIndex = allVideos.indexOf(v);
+    const card = document.createElement('div');
+    card.className = 'video-card reveal';
+    card.setAttribute('data-index', actualIndex);
+
+    const thumbSrc = v.thumb || getYtThumb(v.url);
+    const thumbHtml = thumbSrc
+      ? `<img src="${thumbSrc}" alt="${v.title}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+         <div class="thumb-placeholder" style="display:none;position:absolute;inset:0;">
+           <svg viewBox="0 0 24 24" fill="none"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10" fill="#FFD700"/></svg>
+         </div>`
+      : `<div class="thumb-placeholder" style="position:absolute;inset:0;">
+           <svg viewBox="0 0 24 24" fill="none"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10" fill="#FFD700"/></svg>
+         </div>`;
+
+    card.innerHTML = `
+      <div class="thumb-wrap">
+        ${thumbHtml}
+        <div class="play-overlay"><i class="fas fa-play-circle"></i></div>
+        ${v.category ? `<span class="cat-badge">${v.category}</span>` : ''}
+        ${v.duration ? `<span class="dur-badge">${v.duration}</span>` : ''}
+      </div>
+      <div class="card-info"><div class="card-title">${v.title}</div></div>`;
+
+    card.addEventListener('click', () => openModal(actualIndex));
+    grid.appendChild(card);
+    setTimeout(() => rObs.observe(card), 0);
+  });
+}
+
+function filterVideos(videos) {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  return videos.filter(v => {
+    const matchCat = activeCategory === 'All' || v.category.toLowerCase() === activeCategory.toLowerCase();
+    const matchQ = !q || v.title.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+}
+
+function getYtThumb(url) {
+  const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if (ytMatch) return `https://img.youtube.com/vi/${ytMatch[1]}/mqdefault.jpg`;
+  return '';
+}
+
+// SEARCH / FILTER EVENTS
+document.getElementById('searchInput').addEventListener('input', () => renderVideos(allVideos));
+document.getElementById('filterPills').addEventListener('click', (e) => {
+  const pill = e.target.closest('.pill');
+  if (!pill) return;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  pill.classList.add('active');
+  activeCategory = pill.dataset.cat;
+  renderVideos(allVideos);
+});
+
+// ─── MODAL ───
+function getEmbedHtml(url) {
+  const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if (ytMatch) {
+    return { type: 'iframe', html: `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen" allowfullscreen></iframe>` };
+  }
+  const vimMatch = url.match(/vimeo\.com\/(\d+)/);
+  if (vimMatch) {
+    return { type: 'iframe', html: `<iframe src="https://player.vimeo.com/video/${vimMatch[1]}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>` };
+  }
+  return { type: 'video', html: `<video id="cnfVideo" src="${url}" preload="metadata"></video>` };
+}
+
+function openModal(index) {
+  currentVideoIndex = index;
+  const v = allVideos[index];
+  document.getElementById('modalTitle').textContent = v.title;
+  const playerArea = document.getElementById('playerArea');
+  const customControls = document.getElementById('customControls');
+  const modal = document.getElementById('videoModal');
+
+  // Destroy old video
+  if (videoEl) { videoEl.pause(); videoEl.src = ''; videoEl = null; }
+  customControls.classList.add('hidden');
+
+  const embed = getEmbedHtml(v.url);
+  playerArea.innerHTML = embed.html;
+
+  if (embed.type === 'video') {
+    videoEl = playerArea.querySelector('#cnfVideo');
+    videoEl.style.position = 'absolute';
+    videoEl.style.top = '0'; videoEl.style.left = '0';
+    videoEl.style.width = '100%'; videoEl.style.height = '100%';
+    videoEl.style.background = '#000';
+    setupCustomControls(videoEl);
+    customControls.classList.remove('hidden');
+    videoEl.play().catch(() => {});
+  }
+
+  buildUpNext(index);
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  if (videoEl) { videoEl.pause(); videoEl.src = ''; videoEl = null; }
+  document.getElementById('playerArea').innerHTML = '';
+  document.getElementById('videoModal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('videoModal').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('videoModal')) closeModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('videoModal').classList.contains('hidden')) return;
+  if (e.key === 'Escape') closeModal();
+  if (!videoEl) return;
+  if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+  if (e.key === 'f' || e.key === 'F') toggleFs();
+  if (e.key === 'm' || e.key === 'M') toggleMute();
+  if (e.key === 'ArrowRight') videoEl.currentTime = Math.min(videoEl.duration, videoEl.currentTime + 5);
+  if (e.key === 'ArrowLeft') videoEl.currentTime = Math.max(0, videoEl.currentTime - 5);
+});
+
+function setupCustomControls(vid) {
+  const pBtn = document.getElementById('playPauseBtn');
+  const fill = document.getElementById('progressFill');
+  const wrap = document.getElementById('progressWrap');
+  const time = document.getElementById('timeDisplay');
+  const mBtn = document.getElementById('muteBtn');
+  const vol  = document.getElementById('volumeSlider');
+  const fsB  = document.getElementById('fsBtn');
+
+  function fmt(s) {
+    if (isNaN(s)) return '0:00';
+    const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+    return `${m}:${sec.toString().padStart(2,'0')}`;
+  }
+
+  vid.addEventListener('timeupdate', () => {
+    if (vid.duration) {
+      fill.style.width = (vid.currentTime / vid.duration * 100) + '%';
+      time.textContent = `${fmt(vid.currentTime)} / ${fmt(vid.duration)}`;
+    }
+  });
+  vid.addEventListener('play', () => pBtn.innerHTML = '<i class="fas fa-pause"></i>');
+  vid.addEventListener('pause', () => pBtn.innerHTML = '<i class="fas fa-play"></i>');
+
+  pBtn.onclick = togglePlay;
+  function togglePlay() { vid.paused ? vid.play() : vid.pause(); }
+
+  wrap.addEventListener('click', (e) => {
+    const rect = wrap.getBoundingClientRect();
+    const pct = (e.clientX - rect.left) / rect.width;
+    if (vid.duration) vid.currentTime = pct * vid.duration;
+  });
+
+  let dragging = false;
+  wrap.addEventListener('mousedown', () => { dragging = true; });
+  document.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    const rect = wrap.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    if (vid.duration) vid.currentTime = pct * vid.duration;
+  });
+  document.addEventListener('mouseup', () => { dragging = false; });
+
+  mBtn.onclick = toggleMute;
+  function toggleMute() {
+    vid.muted = !vid.muted;
+    mBtn.innerHTML = vid.muted ? '<i class="fas fa-volume-mute"></i>' : '<i class="fas fa-volume-up"></i>';
+  }
+
+  vol.addEventListener('input', () => {
+    vid.volume = parseFloat(vol.value);
+    mBtn.innerHTML = vid.volume === 0 ? '<i class="fas fa-volume-mute"></i>' : '<i class="fas fa-volume-up"></i>';
+  });
+
+  fsB.onclick = toggleFs;
+  function toggleFs() {
+    const el = document.getElementById('playerArea');
+    if (!document.fullscreenElement) {
+      el.requestFullscreen && el.requestFullscreen();
+    } else {
+      document.exitFullscreen && document.exitFullscreen();
+    }
+  }
+}
+
+function togglePlay() {
+  if (videoEl) { videoEl.paused ? videoEl.play() : videoEl.pause(); }
+}
+function toggleFs() {
+  const el = document.getElementById('playerArea');
+  if (!document.fullscreenElement) { el.requestFullscreen && el.requestFullscreen(); }
+  else { document.exitFullscreen && document.exitFullscreen(); }
+}
+function toggleMute() {
+  if (videoEl) {
+    videoEl.muted = !videoEl.muted;
+    document.getElementById('muteBtn').innerHTML = videoEl.muted
+      ? '<i class="fas fa-volume-mute"></i>' : '<i class="fas fa-volume-up"></i>';
+  }
+}
+
+function buildUpNext(currentIndex) {
+  const strip = document.getElementById('upNextStrip');
+  strip.innerHTML = '';
+  const others = allVideos.filter((_, i) => i !== currentIndex).slice(0, 12);
+  others.forEach((v, _) => {
+    const idx = allVideos.indexOf(v);
+    const div = document.createElement('div');
+    div.className = 'upnext-card';
+    const thumbSrc = v.thumb || getYtThumb(v.url);
+    div.innerHTML = `
+      <img class="upnext-thumb" src="${thumbSrc || ''}" alt="${v.title}"
+        onerror="this.style.background='var(--bg-secondary)';this.src='';">
+      <div class="upnext-title">${v.title}</div>`;
+    div.addEventListener('click', () => openModal(idx));
+    strip.appendChild(div);
+  });
+}
+
+// INIT
+loadWorkouts();
+</script>
+</body>
+</html>

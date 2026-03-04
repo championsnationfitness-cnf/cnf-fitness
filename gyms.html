@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gyms Near Me – Champions Nation Fitness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{
+  --bg-primary:#0a0a0a;--bg-secondary:#1a1a1a;--bg-card:#222222;
+  --gold:#FFD700;--gold-hover:#DAA520;--text-light:#aaaaaa;
+  --border:#333333;--white:#ffffff;
+  --font-h:'Bebas Neue',cursive;--font-s:'Rajdhani',sans-serif;--font-b:'Roboto',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg-primary);color:var(--white);font-family:var(--font-b);overflow-x:hidden;}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;width:100%;background:var(--bg-primary);z-index:1000;
+  padding:0 2rem;height:70px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:2px solid transparent;transition:border-color .3s,box-shadow .3s;}
+.navbar.scrolled{border-bottom-color:var(--gold);box-shadow:0 2px 20px rgba(255,215,0,.15);}
+.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none;}
+.nav-logo svg{width:28px;height:28px;}
+.nav-logo-text{font-family:var(--font-h);font-size:2rem;color:var(--gold);letter-spacing:2px;}
+.nav-links{display:flex;align-items:center;gap:2rem;list-style:none;}
+.nav-links a{color:var(--white);text-decoration:none;font-family:var(--font-s);font-weight:600;
+  font-size:.9rem;letter-spacing:1px;text-transform:uppercase;position:relative;padding-bottom:4px;transition:color .3s;}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--gold);transition:width .3s;}
+.nav-links a:hover,.nav-links a.active{color:var(--gold);}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%;}
+.hamburger{display:none;flex-direction:column;cursor:pointer;gap:5px;padding:5px;background:none;border:none;}
+.hamburger span{display:block;width:25px;height:2px;background:var(--white);transition:all .3s;}
+.hamburger.active span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.active span:nth-child(2){opacity:0;}
+.hamburger.active span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.mobile-menu{display:none;position:fixed;top:70px;left:0;width:100%;background:var(--bg-secondary);
+  max-height:0;overflow:hidden;transition:max-height .4s ease;z-index:999;border-bottom:2px solid var(--gold);}
+.mobile-menu.open{max-height:400px;}
+.mobile-menu a{display:block;padding:.75rem 2rem;color:var(--white);text-decoration:none;
+  font-family:var(--font-s);font-weight:600;font-size:1rem;letter-spacing:1px;text-transform:uppercase;
+  border-bottom:1px solid var(--border);transition:color .3s,background .3s;}
+.mobile-menu a:hover,.mobile-menu a.active{color:var(--gold);background:rgba(255,215,0,.05);}
+
+/* PAGE HERO */
+.page-hero{padding:90px 2rem 30px;text-align:center;
+  background:radial-gradient(ellipse at center,rgba(255,215,0,.1) 0%,var(--bg-primary) 70%);}
+.page-hero h1{font-family:var(--font-h);font-size:clamp(2rem,6vw,4rem);color:var(--gold);
+  letter-spacing:4px;text-shadow:0 0 20px rgba(255,215,0,.3);}
+.page-hero p{font-family:var(--font-s);font-size:1rem;color:var(--text-light);
+  margin-top:.5rem;max-width:600px;margin-left:auto;margin-right:auto;}
+
+/* CONTROLS BAR */
+.controls-bar{background:var(--bg-secondary);padding:1rem 2rem;
+  border-bottom:1px solid var(--border);border-top:1px solid var(--border);}
+.controls-inner{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;}
+.search-row{display:flex;gap:.5rem;flex:1;min-width:200px;}
+.geo-search-input{flex:1;padding:.65rem 1rem;background:var(--bg-card);
+  border:1px solid var(--border);color:var(--white);font-family:var(--font-b);font-size:.9rem;
+  outline:none;transition:border-color .3s;}
+.geo-search-input:focus{border-color:var(--gold);}
+.geo-search-input::placeholder{color:var(--text-light);}
+.btn-sm{padding:.65rem 1.2rem;background:var(--gold);color:#000;font-family:var(--font-s);
+  font-weight:700;font-size:.8rem;letter-spacing:1px;text-transform:uppercase;
+  border:none;cursor:pointer;transition:all .3s;white-space:nowrap;}
+.btn-sm:hover{background:var(--gold-hover);}
+.btn-sm.outline{background:transparent;color:var(--gold);border:1px solid var(--gold);}
+.btn-sm.outline:hover{background:var(--gold);color:#000;}
+.radius-select{padding:.65rem 1rem;background:var(--bg-card);border:1px solid var(--border);
+  color:var(--white);font-family:var(--font-b);font-size:.85rem;outline:none;
+  cursor:pointer;min-width:110px;}
+.radius-select:focus{border-color:var(--gold);}
+.filter-checkboxes{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;}
+.chk-label{display:flex;align-items:center;gap:.35rem;cursor:pointer;
+  font-family:var(--font-s);font-size:.82rem;color:var(--text-light);
+  font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+.chk-label input{accent-color:var(--gold);}
+
+/* MAIN LAYOUT */
+.gyms-layout{display:flex;gap:0;max-width:100%;min-height:calc(100vh - 200px);}
+.map-col{flex:0 0 60%;position:relative;}
+.list-col{flex:0 0 40%;background:var(--bg-secondary);border-left:1px solid var(--border);
+  overflow-y:auto;max-height:calc(100vh - 200px);}
+#map{height:70vh;min-height:500px;width:100%;}
+
+/* MAP OVERLAY */
+.map-overlay{position:absolute;inset:0;background:rgba(0,0,0,.7);z-index:500;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;
+  pointer-events:none;}
+.map-overlay.hidden{display:none;}
+.map-overlay .spinner{width:44px;height:44px;border:3px solid var(--border);
+  border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;}
+.map-overlay-text{font-family:var(--font-s);color:var(--text-light);font-size:.9rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+  background:var(--bg-card);border:1px solid var(--gold);color:var(--white);
+  padding:1rem 1.5rem;z-index:5000;font-family:var(--font-s);font-size:.9rem;
+  display:flex;align-items:center;gap:1rem;max-width:450px;width:90%;
+  transition:opacity .3s;}
+.toast.hidden{display:none;}
+.toast-close{background:none;border:none;color:var(--gold);cursor:pointer;font-size:1.1rem;}
+
+/* GEO DENIED BANNER */
+.geo-banner{background:rgba(255,215,0,.1);border:1px solid var(--gold);
+  padding:.75rem 1.5rem;text-align:center;font-family:var(--font-s);font-size:.9rem;
+  color:var(--gold);}
+.geo-banner.hidden{display:none;}
+
+/* LIST PANEL */
+.list-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg-secondary);position:sticky;top:0;z-index:10;}
+.list-count{font-family:var(--font-h);font-size:1.3rem;color:var(--gold);}
+.sort-select{padding:.45rem .75rem;background:var(--bg-card);border:1px solid var(--border);
+  color:var(--white);font-family:var(--font-b);font-size:.8rem;outline:none;cursor:pointer;}
+.sort-select:focus{border-color:var(--gold);}
+.gym-card{padding:1rem 1.25rem;border-bottom:1px solid var(--border);transition:background .2s;
+  cursor:pointer;}
+.gym-card:hover,.gym-card.highlight{background:rgba(255,215,0,.05);}
+.gym-name{font-family:var(--font-s);font-size:1rem;font-weight:700;color:var(--gold);
+  margin-bottom:.25rem;}
+.gym-distance{font-size:.8rem;color:var(--text-light);margin-bottom:.25rem;}
+.gym-address{font-size:.82rem;color:var(--text-light);margin-bottom:.5rem;line-height:1.4;}
+.gym-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.6rem;}
+.gym-tag{background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.3);color:var(--gold);
+  font-size:.7rem;padding:.15rem .5rem;font-family:var(--font-s);font-weight:600;}
+.gym-actions{display:flex;gap:.4rem;flex-wrap:wrap;}
+.gym-btn{padding:.35rem .8rem;font-family:var(--font-s);font-size:.75rem;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;cursor:pointer;transition:all .3s;border:none;}
+.gym-btn.primary{background:var(--gold);color:#000;}
+.gym-btn.primary:hover{background:var(--gold-hover);}
+.gym-btn.sec{background:transparent;border:1px solid var(--border);color:var(--text-light);}
+.gym-btn.sec:hover{border-color:var(--gold);color:var(--gold);}
+.list-empty{padding:3rem;text-align:center;color:var(--text-light);font-family:var(--font-s);font-size:.95rem;}
+
+/* LEAFLET POPUP STYLE */
+.leaflet-popup-content-wrapper{background:var(--bg-card)!important;color:var(--white)!important;
+  border:1px solid var(--gold)!important;border-radius:0!important;
+  font-family:var(--font-b)!important;}
+.leaflet-popup-tip{background:var(--bg-card)!important;}
+.leaflet-popup-close-button{color:var(--gold)!important;font-size:16px!important;}
+.popup-name{font-family:var(--font-s);font-size:1rem;font-weight:700;color:var(--gold);
+  margin-bottom:.4rem;}
+.popup-info{font-size:.82rem;color:var(--text-light);line-height:1.6;}
+.popup-link{color:var(--gold);text-decoration:none;font-size:.82rem;}
+.popup-link:hover{color:var(--gold-hover);}
+
+/* CUSTOM MARKERS */
+.gym-marker{background:var(--gold);width:32px;height:32px;border-radius:50% 50% 50% 0;
+  transform:rotate(-45deg);border:2px solid #000;display:flex;align-items:center;
+  justify-content:center;}
+.gym-marker-inner{transform:rotate(45deg);font-size:.9rem;}
+.you-marker{width:20px;height:20px;border-radius:50%;background:var(--gold);
+  border:3px solid #fff;box-shadow:0 0 0 4px rgba(255,215,0,.4);
+  animation:you-pulse 2s ease-in-out infinite;}
+@keyframes you-pulse{0%,100%{box-shadow:0 0 0 4px rgba(255,215,0,.4);}
+  50%{box-shadow:0 0 0 10px rgba(255,215,0,.1);}}
+.gym-marker-highlight{background:#fff;border-color:var(--gold);}
+
+/* FOOTER */
+footer{background:#111111;padding:4rem 2rem 1.5rem;border-top:1px solid var(--border);}
+.footer-grid{max-width:1200px;margin:0 auto;display:grid;
+  grid-template-columns:repeat(3,1fr);gap:3rem;margin-bottom:3rem;}
+.footer-logo-wrap{display:flex;align-items:center;gap:8px;margin-bottom:1rem;text-decoration:none;}
+.footer-tagline{color:var(--text-light);font-size:.9rem;line-height:1.6;margin-top:.5rem;}
+.footer-heading{font-family:var(--font-s);font-weight:700;font-size:1rem;color:var(--gold);
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:1.25rem;}
+.footer-links{list-style:none;}
+.footer-links li{margin-bottom:.6rem;}
+.footer-links a{color:var(--text-light);text-decoration:none;font-size:.9rem;transition:color .3s;}
+.footer-links a:hover{color:var(--gold);}
+.social-links{display:flex;gap:1rem;flex-wrap:wrap;}
+.social-links a{width:42px;height:42px;border:1px solid var(--border);display:flex;
+  align-items:center;justify-content:center;color:var(--text-light);text-decoration:none;
+  font-size:1.1rem;transition:all .3s;}
+.social-links a:hover{color:var(--gold);border-color:var(--gold);}
+.footer-bottom{max-width:1200px;margin:0 auto;padding-top:1.5rem;
+  border-top:1px solid var(--border);text-align:center;}
+.footer-bottom p{color:var(--text-light);font-size:.85rem;margin-bottom:.4rem;}
+.footer-bottom .disclaimer{font-style:italic;font-size:.78rem;color:#666;}
+.back-to-top{position:fixed;bottom:30px;right:30px;width:48px;height:48px;
+  background:var(--gold);border-radius:50%;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;z-index:999;opacity:0;pointer-events:none;
+  transition:all .3s;border:none;color:#000;font-size:1.1rem;}
+.back-to-top.visible{opacity:1;pointer-events:all;}
+.back-to-top:hover{background:var(--gold-hover);transform:translateY(-3px);}
+.hidden{display:none!important;}
+
+@media(max-width:900px){
+  .gyms-layout{flex-direction:column;}
+  .map-col,.list-col{flex:none;width:100%;}
+  .list-col{max-height:60vh;}
+  #map{height:50vh;min-height:350px;}
+}
+@media(max-width:768px){
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+  .mobile-menu{display:block;}
+  .footer-grid{grid-template-columns:1fr;gap:2rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <svg viewBox="0 0 24 24" fill="none"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10" fill="#FFD700"/></svg>
+    <span class="nav-logo-text">CNF</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="workouts.html">Daily Workouts</a></li>
+    <li><a href="diets.html">Healthy Diets</a></li>
+    <li><a href="goals.html">Fitness Goals</a></li>
+    <li><a href="lifestyle.html">Fitness Lifestyle</a></li>
+    <li><a href="gyms.html" class="active">Gyms Near Me</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="workouts.html">Daily Workouts</a>
+  <a href="diets.html">Healthy Diets</a>
+  <a href="goals.html">Fitness Goals</a>
+  <a href="lifestyle.html">Fitness Lifestyle</a>
+  <a href="gyms.html" class="active">Gyms Near Me</a>
+</div>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <h1>GYMS NEAR ME</h1>
+  <p>Find gyms, fitness centres, yoga studios, and more using live OpenStreetMap data. No account required.</p>
+</div>
+
+<!-- GEO DENIED BANNER -->
+<div class="geo-banner hidden" id="geoBanner">
+  📍 Location access denied. Use the search bar below to find gyms anywhere in the world!
+</div>
+
+<!-- CONTROLS BAR -->
+<div class="controls-bar">
+  <div class="controls-inner">
+    <div class="search-row">
+      <input type="text" class="geo-search-input" id="searchInput"
+        placeholder="🔍 Search gyms in any city or location…"
+        onkeydown="if(event.key==='Enter') runSearch()">
+      <button class="btn-sm" onclick="runSearch()">SEARCH</button>
+      <button class="btn-sm outline" onclick="useMyLocation()">📍 MY LOCATION</button>
+    </div>
+    <select class="radius-select" id="radiusSelect" onchange="if(userLat) runOverpass(userLat, userLon)">
+      <option value="1000">Radius: 1 km</option>
+      <option value="2000">Radius: 2 km</option>
+      <option value="5000" selected>Radius: 5 km</option>
+      <option value="10000">Radius: 10 km</option>
+      <option value="20000">Radius: 20 km</option>
+      <option value="50000">Radius: 50 km</option>
+    </select>
+    <div class="filter-checkboxes">
+      <label class="chk-label"><input type="checkbox" id="fGym" checked onchange="if(userLat) runOverpass(userLat,userLon)"> Gyms</label>
+      <label class="chk-label"><input type="checkbox" id="fFitness" checked onchange="if(userLat) runOverpass(userLat,userLon)"> Fitness Centres</label>
+      <label class="chk-label"><input type="checkbox" id="fYoga" checked onchange="if(userLat) runOverpass(userLat,userLon)"> Yoga Studios</label>
+      <label class="chk-label"><input type="checkbox" id="fMartial" checked onchange="if(userLat) runOverpass(userLat,userLon)"> Martial Arts</label>
+      <label class="chk-label"><input type="checkbox" id="fPool" checked onchange="if(userLat) runOverpass(userLat,userLon)"> Swimming Pools</label>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="gyms-layout">
+  <div class="map-col">
+    <div id="map"></div>
+    <div class="map-overlay hidden" id="mapOverlay">
+      <div class="spinner"></div>
+      <div class="map-overlay-text" id="mapOverlayText">Searching for gyms…</div>
+    </div>
+  </div>
+  <div class="list-col">
+    <div class="list-header">
+      <div class="list-count" id="listCount">0 Gyms Found</div>
+      <select class="sort-select" id="sortSelect" onchange="renderList()">
+        <option value="distance">By Distance ▼</option>
+        <option value="name">By Name A-Z</option>
+      </select>
+    </div>
+    <div id="gymList">
+      <div class="list-empty">
+        <i class="fas fa-map-location-dot" style="font-size:2.5rem;color:var(--gold);display:block;margin-bottom:1rem;"></i>
+        Use your location or search a city to discover nearby gyms on the live map.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast hidden" id="toast">
+  <span id="toastMsg"></span>
+  <button class="toast-close" onclick="hideToast()">✕</button>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <a href="index.html" class="footer-logo-wrap">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10" fill="#FFD700"/></svg>
+        <span style="font-family:var(--font-h);font-size:1.8rem;color:var(--gold);letter-spacing:2px;">CNF</span>
+      </a>
+      <p class="footer-tagline"><em>Train Hard. Live Strong. Champion Every Day.</em></p>
+    </div>
+    <div>
+      <h4 class="footer-heading">Quick Links</h4>
+      <ul class="footer-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="workouts.html">Daily Workouts</a></li>
+        <li><a href="diets.html">Healthy Diets</a></li>
+        <li><a href="goals.html">Fitness Goals</a></li>
+        <li><a href="lifestyle.html">Fitness Lifestyle</a></li>
+        <li><a href="gyms.html">Gyms Near Me</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="footer-heading">Follow CNF</h4>
+      <div class="social-links">
+        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+        <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Champions Nation Fitness. All Rights Reserved.</p>
+    <p class="disclaimer">CNF is not a medical organization. Always consult a physician before starting any fitness program.</p>
+  </div>
+</footer>
+<button class="back-to-top" id="backToTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+<script>
+// ── NAVBAR & UTILS ──
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  document.getElementById('backToTop').classList.toggle('visible', window.scrollY > 300);
+});
+document.getElementById('backToTop').addEventListener('click', () => window.scrollTo({top:0,behavior:'smooth'}));
+const hb = document.getElementById('hamburger');
+const mmenu = document.getElementById('mobileMenu');
+hb.addEventListener('click', () => { hb.classList.toggle('active'); mmenu.classList.toggle('open'); });
+mmenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { hb.classList.remove('active'); mmenu.classList.remove('open'); }));
+
+function showToast(msg, retry) {
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toast').classList.remove('hidden');
+  if (!retry) setTimeout(hideToast, 5000);
+}
+function hideToast() { document.getElementById('toast').classList.add('hidden'); }
+function showMapOverlay(text) {
+  document.getElementById('mapOverlayText').textContent = text || 'Searching for gyms…';
+  document.getElementById('mapOverlay').classList.remove('hidden');
+}
+function hideMapOverlay() { document.getElementById('mapOverlay').classList.add('hidden'); }
+
+// ── LEAFLET MAP ──
+const map = L.map('map', { zoomControl: true }).setView([20, 0], 2);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  maxZoom: 19
+}).addTo(map);
+
+let userLat = null, userLon = null;
+let userMarker = null;
+let gymMarkers = [];
+let gymResults = [];
+
+// Custom icons
+function makeGymIcon(highlighted) {
+  return L.divIcon({
+    className: '',
+    html: `<div class="gym-marker${highlighted ? ' gym-marker-highlight' : ''}"><div class="gym-marker-inner">🏋️</div></div>`,
+    iconSize: [32, 32],
+    iconAnchor: [16, 32],
+    popupAnchor: [0, -32]
+  });
+}
+const youIcon = L.divIcon({
+  className: '',
+  html: '<div class="you-marker"></div>',
+  iconSize: [20, 20],
+  iconAnchor: [10, 10]
+});
+
+// ── GEOLOCATION ──
+function useMyLocation() {
+  if (!navigator.geolocation) {
+    showToast('Geolocation is not supported by your browser.');
+    return;
+  }
+  showMapOverlay('Getting your location…');
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lat = pos.coords.latitude;
+      const lon = pos.coords.longitude;
+      setUserLocation(lat, lon);
+    },
+    () => {
+      hideMapOverlay();
+      document.getElementById('geoBanner').classList.remove('hidden');
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
+
+function setUserLocation(lat, lon) {
+  userLat = lat;
+  userLon = lon;
+  document.getElementById('geoBanner').classList.add('hidden');
+  if (userMarker) map.removeLayer(userMarker);
+  userMarker = L.marker([lat, lon], { icon: youIcon }).addTo(map);
+  userMarker.bindPopup('<div class="popup-name">📍 You Are Here</div>').openPopup();
+  map.setView([lat, lon], 13);
+  runOverpass(lat, lon);
+}
+
+// ── NOMINATIM SEARCH ──
+async function runSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) return;
+  showMapOverlay('Geocoding location…');
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1`;
+    const resp = await fetch(url, {
+      headers: { 'Accept-Language': 'en', 'User-Agent': 'CNF-FitnessApp/1.0' }
+    });
+    const data = await resp.json();
+    if (data && data.length > 0) {
+      const lat = parseFloat(data[0].lat);
+      const lon = parseFloat(data[0].lon);
+      setUserLocation(lat, lon);
+    } else {
+      hideMapOverlay();
+      showToast('Location not found. Try a more specific city or address.');
+    }
+  } catch (e) {
+    hideMapOverlay();
+    showToast('Search failed. Please check your internet connection and try again.');
+  }
+}
+
+// ── OVERPASS QUERY ──
+async function runOverpass(lat, lon) {
+  const radius = parseInt(document.getElementById('radiusSelect').value);
+  const fGym = document.getElementById('fGym').checked;
+  const fFitness = document.getElementById('fFitness').checked;
+  const fYoga = document.getElementById('fYoga').checked;
+  const fMartial = document.getElementById('fMartial').checked;
+  const fPool = document.getElementById('fPool').checked;
+
+  let queryParts = [];
+  if (fGym) {
+    queryParts.push(`node["amenity"="gym"](around:${radius},${lat},${lon});`);
+    queryParts.push(`way["amenity"="gym"](around:${radius},${lat},${lon});`);
+  }
+  if (fFitness) {
+    queryParts.push(`node["leisure"="fitness_centre"](around:${radius},${lat},${lon});`);
+    queryParts.push(`way["leisure"="fitness_centre"](around:${radius},${lat},${lon});`);
+  }
+  if (fYoga) {
+    queryParts.push(`node["sport"="yoga"](around:${radius},${lat},${lon});`);
+    queryParts.push(`way["sport"="yoga"](around:${radius},${lat},${lon});`);
+  }
+  if (fMartial) {
+    queryParts.push(`node["sport"="martial_arts"](around:${radius},${lat},${lon});`);
+    queryParts.push(`way["sport"="martial_arts"](around:${radius},${lat},${lon});`);
+  }
+  if (fPool) {
+    queryParts.push(`node["leisure"="swimming_pool"]["access"!="private"](around:${radius},${lat},${lon});`);
+    queryParts.push(`way["leisure"="swimming_pool"]["access"!="private"](around:${radius},${lat},${lon});`);
+  }
+
+  if (queryParts.length === 0) {
+    hideMapOverlay();
+    showToast('Please enable at least one filter to search.');
+    return;
+  }
+
+  const query = `[out:json][timeout:25];\n(\n${queryParts.join('\n')}\n);\nout center;`;
+  showMapOverlay('Searching for gyms…');
+
+  // Clear old markers
+  gymMarkers.forEach(m => map.removeLayer(m.marker));
+  gymMarkers = [];
+  gymResults = [];
+  document.getElementById('gymList').innerHTML = '<div class="list-empty"><i class="fas fa-spinner fa-spin" style="font-size:2rem;color:var(--gold);display:block;margin-bottom:1rem;"></i>Loading gyms…</div>';
+
+  try {
+    const resp = await fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      body: 'data=' + encodeURIComponent(query)
+    });
+    if (!resp.ok) throw new Error('Overpass API error');
+    const data = await resp.json();
+    hideMapOverlay();
+    processOverpassResults(data.elements, lat, lon);
+  } catch (e) {
+    hideMapOverlay();
+    document.getElementById('gymList').innerHTML = '<div class="list-empty"><i class="fas fa-exclamation-triangle" style="font-size:2rem;color:var(--gold);display:block;margin-bottom:1rem;"></i>Failed to load gym data. Check your connection.</div>';
+    showToast('Failed to load gym data. Please try again.', true);
+  }
+}
+
+// ── PROCESS RESULTS ──
+function processOverpassResults(elements, userLat, userLon) {
+  const seenIds = new Set();
+
+  elements.forEach(el => {
+    const elLat = el.lat || (el.center && el.center.lat);
+    const elLon = el.lon || (el.center && el.center.lon);
+    if (!elLat || !elLon) return;
+    const id = `${elLat.toFixed(5)},${elLon.toFixed(5)}`;
+    if (seenIds.has(id)) return;
+    seenIds.add(id);
+
+    const t = el.tags || {};
+    const name = t.name || t['name:en'] || 'Unnamed Gym';
+    const street = t['addr:street'] || '';
+    const houseNo = t['addr:housenumber'] || '';
+    const city = t['addr:city'] || '';
+    const address = [houseNo, street, city].filter(Boolean).join(' ') || 'Address not listed';
+    const hours = t['opening_hours'] || null;
+    const website = t['website'] || t['contact:website'] || null;
+    const phone = t['phone'] || t['contact:phone'] || null;
+
+    let category = 'Gym';
+    if (t.leisure === 'fitness_centre') category = 'Fitness Centre';
+    else if (t.sport === 'yoga') category = 'Yoga Studio';
+    else if (t.sport === 'martial_arts') category = 'Martial Arts';
+    else if (t.leisure === 'swimming_pool') category = 'Swimming Pool';
+
+    const dist = haversine(userLat, userLon, elLat, elLon);
+    const result = { name, address, hours, website, phone, category, lat: elLat, lon: elLon, dist, id: el.id };
+
+    // Build popup
+    const popupHtml = `
+      <div class="popup-name">🏋️ ${name}</div>
+      <div class="popup-info">
+        📍 ${address}<br>
+        ${hours ? `🕐 ${hours}<br>` : ''}
+        ${phone ? `📞 ${phone}<br>` : ''}
+        ${website ? `<a href="${website}" target="_blank" rel="noopener" class="popup-link">🌐 Visit Website</a><br>` : ''}
+        <a href="https://www.openstreetmap.org/directions?to=${elLat},${elLon}" target="_blank" rel="noopener" class="popup-link">🗺 Get Directions</a>
+      </div>`;
+
+    const marker = L.marker([elLat, elLon], { icon: makeGymIcon(false) })
+      .addTo(map).bindPopup(popupHtml);
+
+    gymMarkers.push({ marker, id: el.id, lat: elLat, lon: elLon });
+    gymResults.push({ ...result, markerRef: marker, markerId: gymMarkers.length - 1 });
+  });
+
+  updateListCount(gymResults.length);
+  renderList();
+
+  if (gymMarkers.length > 0) {
+    const bounds = gymMarkers.map(m => [m.lat, m.lon]);
+    if (userMarker) bounds.push([userLat, userLon]);
+    try { map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 }); } catch(e) {}
+  } else {
+    document.getElementById('gymList').innerHTML = '<div class="list-empty"><i class="fas fa-search" style="font-size:2rem;color:var(--gold);display:block;margin-bottom:1rem;"></i>No gyms found in this area with the current filters. Try increasing the radius or enabling more filter types.</div>';
+  }
+}
+
+function updateListCount(n) {
+  document.getElementById('listCount').textContent = `${n} Gym${n !== 1 ? 's' : ''} Found`;
+}
+
+// ── HAVERSINE ──
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+// ── RENDER LIST ──
+function renderList() {
+  if (gymResults.length === 0) return;
+  const sortVal = document.getElementById('sortSelect').value;
+  const sorted = [...gymResults].sort((a, b) => {
+    if (sortVal === 'name') return a.name.localeCompare(b.name);
+    return a.dist - b.dist;
+  });
+
+  const container = document.getElementById('gymList');
+  container.innerHTML = '';
+
+  sorted.forEach((g, i) => {
+    const card = document.createElement('div');
+    card.className = 'gym-card';
+    card.setAttribute('data-marker-idx', g.markerId);
+    card.innerHTML = `
+      <div class="gym-name">${g.name}</div>
+      <div class="gym-distance">📍 ${g.dist.toFixed(2)} km away</div>
+      <div class="gym-address">${g.address}</div>
+      <div class="gym-tags"><span class="gym-tag">${g.category}</span>${g.hours ? `<span class="gym-tag">🕐 ${g.hours.substring(0,30)}${g.hours.length>30?'…':''}</span>` : ''}</div>
+      <div class="gym-actions">
+        <button class="gym-btn primary" onclick="showOnMap(${g.markerId})">📍 SHOW ON MAP</button>
+        <a href="https://www.openstreetmap.org/directions?to=${g.lat},${g.lon}" target="_blank" rel="noopener">
+          <button class="gym-btn sec">🗺 GET DIRECTIONS</button>
+        </a>
+      </div>`;
+
+    card.addEventListener('mouseenter', () => {
+      highlightMarker(g.markerId, true);
+    });
+    card.addEventListener('mouseleave', () => {
+      highlightMarker(g.markerId, false);
+    });
+
+    container.appendChild(card);
+  });
+}
+
+function showOnMap(markerIdx) {
+  const m = gymMarkers[markerIdx];
+  if (!m) return;
+  map.setView([m.lat, m.lon], 16, { animate: true });
+  setTimeout(() => m.marker.openPopup(), 400);
+  document.querySelectorAll('.gym-card').forEach(c => {
+    c.classList.toggle('highlight', parseInt(c.dataset.markerIdx) === markerIdx);
+  });
+}
+
+function highlightMarker(markerIdx, on) {
+  const m = gymMarkers[markerIdx];
+  if (!m) return;
+  m.marker.setIcon(makeGymIcon(on));
+}
+
+// Auto-detect location on page load
+window.addEventListener('load', () => {
+  if (navigator.geolocation) {
+    setTimeout(() => useMyLocation(), 800);
+  }
+});
+</script>
+</body>
+</html>

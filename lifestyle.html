@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fitness Lifestyle – Champions Nation Fitness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --bg-primary:#0a0a0a;--bg-secondary:#1a1a1a;--bg-card:#222222;
+  --gold:#FFD700;--gold-hover:#DAA520;--text-light:#aaaaaa;
+  --border:#333333;--white:#ffffff;
+  --teal:rgba(32,178,170,.15);--purple:rgba(148,0,211,.12);
+  --font-h:'Bebas Neue',cursive;--font-s:'Rajdhani',sans-serif;--font-b:'Roboto',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg-primary);color:var(--white);font-family:var(--font-b);overflow-x:hidden;}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;width:100%;background:var(--bg-primary);z-index:1000;
+  padding:0 2rem;height:70px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:2px solid transparent;transition:border-color .3s,box-shadow .3s;}
+.navbar.scrolled{border-bottom-color:var(--gold);box-shadow:0 2px 20px rgba(255,215,0,.15);}
+.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none;}
+.nav-logo svg{width:28px;height:28px;}
+.nav-logo-text{font-family:var(--font-h);font-size:2rem;color:var(--gold);letter-spacing:2px;}
+.nav-links{display:flex;align-items:center;gap:2rem;list-style:none;}
+.nav-links a{color:var(--white);text-decoration:none;font-family:var(--font-s);font-weight:600;
+  font-size:.9rem;letter-spacing:1px;text-transform:uppercase;position:relative;padding-bottom:4px;transition:color .3s;}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--gold);transition:width .3s;}
+.nav-links a:hover,.nav-links a.active{color:var(--gold);}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%;}
+.hamburger{display:none;flex-direction:column;cursor:pointer;gap:5px;padding:5px;background:none;border:none;}
+.hamburger span{display:block;width:25px;height:2px;background:var(--white);transition:all .3s;}
+.hamburger.active span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.active span:nth-child(2){opacity:0;}
+.hamburger.active span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.mobile-menu{display:none;position:fixed;top:70px;left:0;width:100%;background:var(--bg-secondary);
+  max-height:0;overflow:hidden;transition:max-height .4s ease;z-index:999;border-bottom:2px solid var(--gold);}
+.mobile-menu.open{max-height:400px;}
+.mobile-menu a{display:block;padding:.75rem 2rem;color:var(--white);text-decoration:none;
+  font-family:var(--font-s);font-weight:600;font-size:1rem;letter-spacing:1px;text-transform:uppercase;
+  border-bottom:1px solid var(--border);transition:color .3s,background .3s;}
+.mobile-menu a:hover,.mobile-menu a.active{color:var(--gold);background:rgba(255,215,0,.05);}
+
+/* PAGE HERO */
+.page-hero{padding:120px 2rem 60px;text-align:center;
+  background:radial-gradient(ellipse at center,rgba(255,215,0,.1) 0%,var(--bg-primary) 70%);}
+.page-hero h1{font-family:var(--font-h);font-size:clamp(2.5rem,7vw,5rem);color:var(--gold);
+  letter-spacing:4px;text-shadow:0 0 20px rgba(255,215,0,.3);}
+.page-hero p{font-family:var(--font-s);font-size:1.1rem;color:var(--text-light);
+  margin-top:.75rem;max-width:700px;margin-left:auto;margin-right:auto;line-height:1.7;}
+
+/* SECTION */
+.section{padding:4rem 2rem;}
+.section-heading{font-family:var(--font-h);font-size:clamp(2rem,4vw,3rem);color:var(--white);
+  text-align:center;letter-spacing:3px;margin-bottom:2.5rem;position:relative;}
+.section-heading::after{content:'';display:block;width:80px;height:4px;background:var(--gold);
+  margin:.75rem auto 0;}
+
+/* SCHEDULE TABLE */
+.schedule-wrap{max-width:1100px;margin:0 auto;overflow-x:auto;}
+.schedule-table{width:100%;border-collapse:collapse;min-width:700px;}
+.schedule-table th{background:var(--bg-secondary);color:var(--gold);font-family:var(--font-s);
+  font-size:.85rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.75rem 1rem;
+  border:1px solid var(--border);text-align:center;}
+.schedule-table td{border:1px solid var(--border);padding:.8rem 1rem;text-align:center;
+  font-size:.82rem;vertical-align:middle;line-height:1.4;}
+.cell-strength{background:rgba(255,215,0,.12);color:var(--gold);}
+.cell-cardio{background:var(--teal);color:#20b2aa;}
+.cell-rest{background:rgba(100,100,100,.12);color:var(--text-light);}
+.cell-flex{background:var(--purple);color:#c77dff;}
+.cell-label{font-family:var(--font-s);font-weight:700;font-size:.8rem;display:block;
+  text-transform:uppercase;letter-spacing:1px;}
+.cell-note{font-size:.75rem;color:inherit;opacity:.8;}
+.schedule-legend{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1rem;justify-content:center;}
+.legend-item{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--text-light);}
+.legend-dot{width:12px;height:12px;border-radius:2px;}
+.copy-btn{display:block;margin:1.5rem auto 0;padding:.7rem 2rem;background:transparent;
+  border:1px solid var(--gold);color:var(--gold);font-family:var(--font-s);font-size:.9rem;
+  font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .3s;}
+.copy-btn:hover{background:var(--gold);color:#000;}
+.copy-confirm{text-align:center;margin-top:.75rem;color:var(--gold);font-family:var(--font-s);
+  font-size:.9rem;font-weight:700;opacity:0;transition:opacity .3s;}
+.copy-confirm.show{opacity:1;}
+
+/* ACCESSORIES GRID */
+.acc-grid{max-width:1200px;margin:0 auto;display:grid;
+  grid-template-columns:repeat(4,1fr);gap:1.25rem;}
+.acc-card{background:var(--bg-card);border:1px solid var(--border);padding:1.5rem;
+  text-align:center;transition:all .3s;}
+.acc-card:hover{border-color:var(--gold);transform:scale(1.03);
+  box-shadow:0 8px 25px rgba(255,215,0,.15);}
+.acc-emoji{font-size:3rem;margin-bottom:.75rem;display:block;}
+.acc-name{font-family:var(--font-s);font-size:1rem;font-weight:700;color:var(--gold);
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:.5rem;}
+.acc-desc{color:var(--text-light);font-size:.83rem;line-height:1.6;margin-bottom:.75rem;}
+.acc-why{display:inline-block;background:var(--gold);color:#000;font-family:var(--font-s);
+  font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  padding:.2rem .7rem;margin-bottom:.6rem;}
+.acc-tags{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;}
+.acc-tag{background:rgba(255,215,0,.08);border:1px solid var(--border);color:var(--text-light);
+  font-size:.7rem;padding:.15rem .5rem;font-family:var(--font-s);}
+
+/* RECOVERY CARDS */
+.recovery-row{max-width:1200px;margin:0 auto;display:flex;gap:1.25rem;overflow-x:auto;
+  padding-bottom:.5rem;}
+.recovery-row::-webkit-scrollbar{height:4px;}
+.recovery-row::-webkit-scrollbar-track{background:var(--border);}
+.recovery-row::-webkit-scrollbar-thumb{background:var(--gold);}
+.rec-card{flex:0 0 220px;background:var(--bg-card);border:1px solid var(--border);padding:1.5rem;}
+.rec-icon{font-size:2rem;color:var(--gold);margin-bottom:.75rem;}
+.rec-title{font-family:var(--font-s);font-size:1rem;font-weight:700;color:var(--white);
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:.75rem;}
+.rec-tips{list-style:none;}
+.rec-tips li{color:var(--text-light);font-size:.82rem;line-height:1.6;padding:.2rem 0;
+  padding-left:1rem;position:relative;}
+.rec-tips li::before{content:'▸';position:absolute;left:0;color:var(--gold);}
+
+/* MINDSET CAROUSEL */
+.quote-carousel{max-width:800px;margin:0 auto;position:relative;}
+.quote-wrap{overflow:hidden;background:var(--bg-card);border:1px solid var(--border);
+  padding:3rem 4rem;text-align:center;position:relative;}
+.quote-mark{font-family:Georgia,serif;font-size:6rem;color:var(--gold);line-height:.5;
+  display:block;margin-bottom:.5rem;opacity:.6;}
+.quote-text{font-family:var(--font-s);font-size:clamp(1rem,2.5vw,1.25rem);color:var(--white);
+  line-height:1.8;font-weight:400;}
+.quote-author{font-family:var(--font-s);font-size:1rem;color:var(--gold);font-style:italic;
+  margin-top:1.25rem;font-weight:700;}
+.q-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,215,0,.1);
+  border:1px solid var(--gold);color:var(--gold);width:40px;height:40px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;z-index:2;}
+.q-btn:hover{background:var(--gold);color:#000;}
+.q-btn.prev{left:-20px;}
+.q-btn.next{right:-20px;}
+.q-dots{display:flex;justify-content:center;gap:8px;margin-top:1.25rem;}
+.q-dot{width:8px;height:8px;border-radius:50%;background:var(--border);cursor:pointer;
+  transition:background .3s;border:none;}
+.q-dot.active{background:var(--gold);}
+
+/* TIP OF THE DAY */
+.tip-card{max-width:700px;margin:0 auto;background:var(--gold);color:#000;padding:2.5rem;
+  position:relative;overflow:hidden;}
+.tip-card::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;
+  background:rgba(0,0,0,.08);border-radius:50%;}
+.tip-number{font-family:var(--font-h);font-size:.9rem;letter-spacing:2px;opacity:.6;
+  text-transform:uppercase;margin-bottom:.5rem;}
+.tip-icon{font-size:2.5rem;margin-bottom:.75rem;display:block;}
+.tip-title{font-family:var(--font-h);font-size:2rem;letter-spacing:2px;margin-bottom:.75rem;}
+.tip-body{font-size:.95rem;line-height:1.7;font-family:var(--font-b);}
+
+/* FOOTER */
+footer{background:#111111;padding:4rem 2rem 1.5rem;border-top:1px solid var(--border);}
+.footer-grid{max-width:1200px;margin:0 auto;display:grid;
+  grid-template-columns:repeat(3,1fr);gap:3rem;margin-bottom:3rem;}
+.footer-logo-wrap{display:flex;align-items:center;gap:8px;margin-bottom:1rem;text-decoration:none;}
+.footer-tagline{color:var(--text-light);font-size:.9rem;line-height:1.6;margin-top:.5rem;}
+.footer-heading{font-family:var(--font-s);font-weight:700;font-size:1rem;color:var(--gold);
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:1.25rem;}
+.footer-links{list-style:none;}
+.footer-links li{margin-bottom:.6rem;}
+.footer-links a{color:var(--text-light);text-decoration:none;font-size:.9rem;transition:color .3s;}
+.footer-links a:hover{color:var(--gold);}
+.social-links{display:flex;gap:1rem;flex-wrap:wrap;}
+.social-links a{width:42px;height:42px;border:1px solid var(--border);display:flex;
+  align-items:center;justify-content:center;color:var(--text-light);text-decoration:none;
+  font-size:1.1rem;transition:all .3s;}
+.social-links a:hover{color:var(--gold);border-color:var(--gold);}
+.footer-bottom{max-width:1200px;margin:0 auto;padding-top:1.5rem;
+  border-top:1px solid var(--border);text-align:center;}
+.footer-bottom p{color:var(--text-light);font-size:.85rem;margin-bottom:.4rem;}
+.footer-bottom .disclaimer{font-style:italic;font-size:.78rem;color:#666;}
+.back-to-top{position:fixed;bottom:30px;right:30px;width:48px;height:48px;
+  background:var(--gold);border-radius:50%;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;z-index:999;opacity:0;pointer-events:none;
+  transition:all .3s;border:none;color:#000;font-size:1.1rem;}
+.back-to-top.visible{opacity:1;pointer-events:all;}
+.back-to-top:hover{background:var(--gold-hover);transform:translateY(-3px);}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+@media(max-width:1200px){.acc-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:900px){.acc-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:768px){
+  .quote-wrap{padding:2rem 1.5rem;}
+  .q-btn.prev{left:0;}
+  .q-btn.next{right:0;}
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+  .mobile-menu{display:block;}
+  .footer-grid{grid-template-columns:1fr;gap:2rem;}
+}
+@media(max-width:600px){.acc-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <svg viewBox="0 0 24 24" fill="none"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10" fill="#FFD700"/></svg>
+    <span class="nav-logo-text">CNF</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="workouts.html">Daily Workouts</a></li>
+    <li><a href="diets.html">Healthy Diets</a></li>
+    <li><a href="goals.html">Fitness Goals</a></li>
+    <li><a href="lifestyle.html" class="active">Fitness Lifestyle</a></li>
+    <li><a href="gyms.html">Gyms Near Me</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="workouts.html">Daily Workouts</a>
+  <a href="diets.html">Healthy Diets</a>
+  <a href="goals.html">Fitness Goals</a>
+  <a href="lifestyle.html" class="active">Fitness Lifestyle</a>
+  <a href="gyms.html">Gyms Near Me</a>
+</div>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <h1>LIVE THE CHAMPION LIFESTYLE</h1>
+  <p>Fitness isn't something you do — it's who you are. Discover how champions structure their week, gear up, recover, and think their way to extraordinary results.</p>
+</div>
+
+<!-- SECTION 1: ROUTINES -->
+<section class="section" style="background:var(--bg-primary);">
+  <h2 class="section-heading reveal">BEST EXERCISE ROUTINES</h2>
+  <div class="schedule-wrap reveal">
+    <table class="schedule-table">
+      <thead>
+        <tr>
+          <th>Day</th>
+          <th>Morning Session</th>
+          <th>Evening Session</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:var(--gold);font-family:var(--font-s);font-weight:700;">MONDAY</td>
+          <td class="cell-strength">
+            <span class="cell-label">💪 Strength Training</span>
+            <span class="cell-note">Upper Body Push — Bench, OHP, Triceps (45 min)</span>
+          </td>
+          <td class="cell-flex">
+            <span class="cell-label">🧘 Yoga / Flexibility</span>
+            <span class="cell-note">20-min evening yoga flow</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="color:var(--gold);font-family:var(--font-s);font-weight:700;">TUESDAY</td>
+          <td class="cell-cardio">
+            <span class="cell-label">🏃 Cardio</span>
+            <span class="cell-note">30-min HIIT run or cycling intervals</span>
+          </td>
+          <td class="cell-rest">
+            <span class="cell-label">😴 Active Recovery</span>
+            <span class="cell-note">Light walk + foam rolling</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="color:var(--gold);font-family:var(--font-s);font-weight:700;">WEDNESDAY</td>
+          <td class="cell-strength">
+            <span class="cell-label">💪 Strength Training</span>
+            <span class="cell-note">Lower Body — Squats, Deadlifts, Lunges (50 min)</span>
+          </td>
+          <td class="cell-cardio">
+            <span class="cell-label">🏃 Cardio</span>
+            <span class="cell-note">20-min Zone 2 low-impact cardio</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="color:var(--gold);font-family:var(--font-s);font-weight:700;">THURSDAY</td>
+          <td class="cell-rest">
+            <span class="cell-label">😴 Rest Day</span>
+            <span class="cell-note">Full rest or light 15-min walk</span>
+          </td>
+          <td class="cell-flex">
+            <span class="cell-label">🧘 Flexibility</span>
+            <span class="cell-note">Full-body deep stretch (25 min)</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="color:var(--gold);font-family:var(--font-s);font-weight:700;">FRIDAY</td>
+          <td class="cell-strength">
+            <span class="cell-label">💪 Strength Training</span>
+            <span class="cell-note">Upper Body Pull — Rows, Pull-ups, Biceps (45 min)</span>
+          </td>
+          <td class="cell-cardio">
+            <span class="cell-label">🏃 Cardio</span>
+            <span class="cell-note">30-min treadmill intervals or swim</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="color:var(--gold);font-family:var(--font-s);font-weight:700;">SATURDAY</td>
+          <td class="cell-strength">
+            <span class="cell-label">💪 Full Body Strength</span>
+            <span class="cell-note">Compound circuit — 5 exercises, 4 sets (60 min)</span>
+          </td>
+          <td class="cell-flex">
+            <span class="cell-label">🧘 Yoga</span>
+            <span class="cell-note">40-min Power Yoga</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="color:var(--gold);font-family:var(--font-s);font-weight:700;">SUNDAY</td>
+          <td class="cell-rest">
+            <span class="cell-label">😴 Active Recovery</span>
+            <span class="cell-note">30-min nature walk + mobility work</span>
+          </td>
+          <td class="cell-rest">
+            <span class="cell-label">😴 Rest &amp; Reflect</span>
+            <span class="cell-note">Meal prep, sleep priority, plan next week</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="schedule-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(255,215,0,.5);"></div>Strength Training</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#20b2aa;"></div>Cardio</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#555;"></div>Rest / Active Recovery</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#c77dff;"></div>Flexibility / Yoga</div>
+    </div>
+    <button class="copy-btn" onclick="copyRoutine()">📋 COPY ROUTINE TO CLIPBOARD</button>
+    <div class="copy-confirm" id="copyConfirm">Copied! ✓</div>
+  </div>
+</section>
+
+<!-- SECTION 2: ACCESSORIES -->
+<section class="section" style="background:var(--bg-secondary);">
+  <h2 class="section-heading reveal">GEAR UP LIKE A CHAMPION</h2>
+  <div class="acc-grid">
+    <div class="acc-card reveal">
+      <span class="acc-emoji">🔗</span>
+      <div class="acc-name">Resistance Bands</div>
+      <div class="acc-desc">Versatile latex bands that add progressive resistance to bodyweight movements. Perfect for warm-ups, rehabilitation, and adding difficulty to squats, rows, and presses without free weights.</div>
+      <span class="acc-why">WHY YOU NEED IT</span>
+      <div class="acc-tags"><span class="acc-tag">Strength</span><span class="acc-tag">Rehab</span><span class="acc-tag">Travel-Friendly</span></div>
+    </div>
+    <div class="acc-card reveal">
+      <span class="acc-emoji">🧻</span>
+      <div class="acc-name">Foam Roller</div>
+      <div class="acc-desc">Self-myofascial release tool that breaks up muscle adhesions, reduces DOMS (delayed onset muscle soreness), and dramatically improves post-workout recovery speed. Use before and after training.</div>
+      <span class="acc-why">WHY YOU NEED IT</span>
+      <div class="acc-tags"><span class="acc-tag">Recovery</span><span class="acc-tag">Mobility</span><span class="acc-tag">Pain Relief</span></div>
+    </div>
+    <div class="acc-card reveal">
+      <span class="acc-emoji">🧤</span>
+      <div class="acc-name">Gym Gloves</div>
+      <div class="acc-desc">Padded leather or synthetic gloves protect hands from calluses and bar friction while improving grip security during heavy compound lifts. Essential for high-volume lifting sessions.</div>
+      <span class="acc-why">WHY YOU NEED IT</span>
+      <div class="acc-tags"><span class="acc-tag">Grip</span><span class="acc-tag">Protection</span><span class="acc-tag">Heavy Lifting</span></div>
+    </div>
+    <div class="acc-card reveal">
+      <span class="acc-emoji">🪢</span>
+      <div class="acc-name">Jump Rope</div>
+      <div class="acc-desc">One of the highest calorie-burning tools per minute available. Improves footwork, coordination, cardiovascular fitness, and calf strength. Ideal for HIIT warm-ups and conditioning finishers.</div>
+      <span class="acc-why">WHY YOU NEED IT</span>
+      <div class="acc-tags"><span class="acc-tag">Cardio</span><span class="acc-tag">Coordination</span><span class="acc-tag">HIIT</span></div>
+    </div>
+    <div class="acc-card reveal">
+      <span class="acc-emoji">🚪</span>
+      <div class="acc-name">Doorframe Pull-up Bar</div>
+      <div class="acc-desc">Install in seconds — no tools needed. Enables pull-ups, chin-ups, hanging core work, and inverted rows at home. One of the highest ROI fitness investments for upper body development.</div>
+      <span class="acc-why">WHY YOU NEED IT</span>
+      <div class="acc-tags"><span class="acc-tag">Back</span><span class="acc-tag">Arms</span><span class="acc-tag">Core Strength</span></div>
+    </div>
+    <div class="acc-card reveal">
+      <span class="acc-emoji">🧘</span>
+      <div class="acc-name">Exercise / Yoga Mat</div>
+      <div class="acc-desc">High-density non-slip mat provides cushioning for floor exercises, yoga, stretching, and core work. Proper joint protection during high-rep bodyweight sessions prevents long-term wear.</div>
+      <span class="acc-why">WHY YOU NEED IT</span>
+      <div class="acc-tags"><span class="acc-tag">Yoga</span><span class="acc-tag">Core</span><span class="acc-tag">Stretching</span></div>
+    </div>
+    <div class="acc-card reveal">
+      <span class="acc-emoji">🏋️</span>
+      <div class="acc-name">Kettlebell</div>
+      <div class="acc-desc">The most functional training tool available. Swings, Turkish get-ups, cleans, and goblet squats build total-body power, endurance, and coordination simultaneously. A 16kg bell is the ideal starting point.</div>
+      <span class="acc-why">WHY YOU NEED IT</span>
+      <div class="acc-tags"><span class="acc-tag">Power</span><span class="acc-tag">Endurance</span><span class="acc-tag">Full Body</span></div>
+    </div>
+    <div class="acc-card reveal">
+      <span class="acc-emoji">🥤</span>
+      <div class="acc-name">Protein Shaker Bottle</div>
+      <div class="acc-desc">BPA-free shaker with a wire whisk ball ensures lump-free protein shakes on the go. The 30-minute post-workout anabolic window makes having your shaker ready non-negotiable for recovery.</div>
+      <span class="acc-why">WHY YOU NEED IT</span>
+      <div class="acc-tags"><span class="acc-tag">Recovery</span><span class="acc-tag">Nutrition</span><span class="acc-tag">Convenience</span></div>
+    </div>
+    <div class="acc-card reveal">
+      <span class="acc-emoji">🪣</span>
+      <div class="acc-name">Lifting Belt</div>
+      <div class="acc-desc">A 10mm leather or neoprene belt provides intra-abdominal pressure support during maximal squats and deadlifts, reducing spinal compression and allowing safe progression to heavier loads.</div>
+      <span class="acc-why">WHY YOU NEED IT</span>
+      <div class="acc-tags"><span class="acc-tag">Spinal Support</span><span class="acc-tag">Heavy Lifts</span><span class="acc-tag">Safety</span></div>
+    </div>
+    <div class="acc-card reveal">
+      <span class="acc-emoji">🦵</span>
+      <div class="acc-name">Ankle Weights</div>
+      <div class="acc-desc">Wearable 0.5–5kg weights that add resistance to bodyweight leg exercises, glute activation work, and rehabilitative movements. Essential for lower-body toning and cable-free isolation work.</div>
+      <span class="acc-why">WHY YOU NEED IT</span>
+      <div class="acc-tags"><span class="acc-tag">Glutes</span><span class="acc-tag">Toning</span><span class="acc-tag">Isolation</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: RECOVERY -->
+<section class="section" style="background:var(--bg-primary);">
+  <h2 class="section-heading reveal">RECOVERY &amp; REST</h2>
+  <div class="recovery-row reveal">
+    <div class="rec-card">
+      <div class="rec-icon"><i class="fas fa-moon"></i></div>
+      <div class="rec-title">Sleep Optimization</div>
+      <ul class="rec-tips">
+        <li>Target 7–9 hours of quality sleep nightly</li>
+        <li>Keep sleep/wake times consistent — even on weekends</li>
+        <li>Cool room temperature (16–19°C) improves deep sleep</li>
+        <li>Avoid screens 60 minutes before bed; blue light suppresses melatonin</li>
+        <li>Magnesium glycinate (200–400mg) aids sleep onset</li>
+      </ul>
+    </div>
+    <div class="rec-card">
+      <div class="rec-icon"><i class="fas fa-person-walking"></i></div>
+      <div class="rec-title">Active Recovery Days</div>
+      <ul class="rec-tips">
+        <li>15–30 min brisk walk increases blood flow without stress</li>
+        <li>Light cycling or swimming flushes metabolic waste from muscles</li>
+        <li>Avoid complete sedentary rest — movement accelerates repair</li>
+        <li>Contrast showers (hot/cold) reduce inflammation</li>
+        <li>Keep heart rate below 120 BPM on recovery days</li>
+      </ul>
+    </div>
+    <div class="rec-card">
+      <div class="rec-icon"><i class="fas fa-person-praying"></i></div>
+      <div class="rec-title">Stretching Routines</div>
+      <ul class="rec-tips">
+        <li>Dynamic stretching before workouts — never static cold</li>
+        <li>Hold static stretches 30–60 seconds post-workout</li>
+        <li>Daily hip flexor stretching offsets desk posture damage</li>
+        <li>Pigeon pose and figure-4 stretch for glute recovery</li>
+        <li>Thoracic spine mobility work prevents upper back pain</li>
+      </ul>
+    </div>
+    <div class="rec-card">
+      <div class="rec-icon"><i class="fas fa-temperature-half"></i></div>
+      <div class="rec-title">Cold / Heat Therapy</div>
+      <ul class="rec-tips">
+        <li>Cold water immersion (10–15°C) reduces DOMS by 20%</li>
+        <li>Contrast therapy: 3 min hot, 1 min cold — repeat 4 cycles</li>
+        <li>Sauna sessions (80–100°C) boost growth hormone release</li>
+        <li>Ice packs for acute injuries — 15 min on, 15 min off</li>
+        <li>Wait 4+ hours post-workout before cold therapy for hypertrophy goals</li>
+      </ul>
+    </div>
+    <div class="rec-card">
+      <div class="rec-icon"><i class="fas fa-brain"></i></div>
+      <div class="rec-title">Mental Recovery</div>
+      <ul class="rec-tips">
+        <li>10 minutes of meditation reduces cortisol by up to 14%</li>
+        <li>Journaling goals and progress reinforces motivation loops</li>
+        <li>Nature exposure lowers stress hormones within 20 minutes</li>
+        <li>Limit negative media consumption on rest days</li>
+        <li>Social connection accelerates both mental and physical recovery</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: MINDSET QUOTES CAROUSEL -->
+<section class="section" style="background:var(--bg-secondary);">
+  <h2 class="section-heading reveal">THE CHAMPION MINDSET</h2>
+  <div class="quote-carousel reveal">
+    <button class="q-btn prev" id="qPrev" aria-label="Previous quote"><i class="fas fa-chevron-left"></i></button>
+    <div class="quote-wrap" id="quoteWrap">
+      <span class="quote-mark">"</span>
+      <div class="quote-text" id="quoteText">Loading…</div>
+      <div class="quote-author" id="quoteAuthor">—</div>
+    </div>
+    <button class="q-btn next" id="qNext" aria-label="Next quote"><i class="fas fa-chevron-right"></i></button>
+  </div>
+  <div class="q-dots" id="qDots"></div>
+</section>
+
+<!-- SECTION 5: TIP OF THE DAY -->
+<section class="section" style="background:var(--bg-primary);">
+  <h2 class="section-heading reveal">TODAY'S CNF CHAMPION TIP</h2>
+  <div class="reveal" style="max-width:700px;margin:0 auto;">
+    <div class="tip-card">
+      <div class="tip-number" id="tipNumber">TIP #01</div>
+      <span class="tip-icon" id="tipIcon">💡</span>
+      <div class="tip-title" id="tipTitle">Loading Tip…</div>
+      <div class="tip-body" id="tipBody">Loading…</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <a href="index.html" class="footer-logo-wrap">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none"><polygon points="13,2 4,14 11,14 11,22 20,10 13,10" fill="#FFD700"/></svg>
+        <span style="font-family:var(--font-h);font-size:1.8rem;color:var(--gold);letter-spacing:2px;">CNF</span>
+      </a>
+      <p class="footer-tagline"><em>Train Hard. Live Strong. Champion Every Day.</em></p>
+    </div>
+    <div>
+      <h4 class="footer-heading">Quick Links</h4>
+      <ul class="footer-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="workouts.html">Daily Workouts</a></li>
+        <li><a href="diets.html">Healthy Diets</a></li>
+        <li><a href="goals.html">Fitness Goals</a></li>
+        <li><a href="lifestyle.html">Fitness Lifestyle</a></li>
+        <li><a href="gyms.html">Gyms Near Me</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="footer-heading">Follow CNF</h4>
+      <div class="social-links">
+        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+        <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Champions Nation Fitness. All Rights Reserved.</p>
+    <p class="disclaimer">CNF is not a medical organization. Always consult a physician before starting any fitness program.</p>
+  </div>
+</footer>
+<button class="back-to-top" id="backToTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+<script>
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  document.getElementById('backToTop').classList.toggle('visible', window.scrollY > 300);
+});
+document.getElementById('backToTop').addEventListener('click', () => window.scrollTo({top:0,behavior:'smooth'}));
+const hb = document.getElementById('hamburger');
+const mm = document.getElementById('mobileMenu');
+hb.addEventListener('click', () => { hb.classList.toggle('active'); mm.classList.toggle('open'); });
+mm.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { hb.classList.remove('active'); mm.classList.remove('open'); }));
+const rObs = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), {threshold:.1});
+document.querySelectorAll('.reveal').forEach(el => rObs.observe(el));
+
+// COPY ROUTINE
+function copyRoutine() {
+  const text = `CNF WEEKLY WORKOUT ROUTINE
+Monday:    AM - Upper Body Strength (Push) | PM - Yoga
+Tuesday:   AM - HIIT Cardio | PM - Active Recovery
+Wednesday: AM - Lower Body Strength | PM - Zone 2 Cardio
+Thursday:  AM - Rest Day | PM - Deep Stretch
+Friday:    AM - Upper Body Strength (Pull) | PM - Cardio
+Saturday:  AM - Full Body Compound Circuit | PM - Power Yoga
+Sunday:    AM - Active Recovery Walk | PM - Rest & Meal Prep`;
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(showCopied).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showCopied(); } catch(e) {}
+  document.body.removeChild(ta);
+}
+function showCopied() {
+  const el = document.getElementById('copyConfirm');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// QUOTES CAROUSEL
+const quotes = [
+  { text: "The body achieves what the mind believes. Champions are not born — they are forged, rep by rep, day by day.", author: "— CNF Philosophy" },
+  { text: "Don't stop when you're tired. Stop when you're done. Pain is temporary, but the pride of discipline lasts forever.", author: "— Coach Marcus Reed" },
+  { text: "You don't have to be great to start, but you have to start to be great. Show up today, even when you don't feel like it.", author: "— Zig Ziglar" },
+  { text: "The difference between a champion and everyone else is that a champion shows up every single day — especially on the days they don't want to.", author: "— CNF Training Manual" },
+  { text: "Suffer the pain of discipline, or suffer the pain of regret. Discipline weighs ounces; regret weighs tons.", author: "— Jim Rohn" },
+  { text: "Your body is not a temple — it's an instrument. Play it at full capacity, maintain it with precision, and it will carry you to places your mind can only dream of.", author: "— CNF Philosophy" },
+  { text: "Champions train, losers complain. Every excuse is a vote against your future self. Choose growth every single time.", author: "— Coach Diana Osei" },
+  { text: "One more rep. One more set. One more day. Small disciplines, repeated with consistency, create extraordinary results. Stick with the process.", author: "— CNF Training Manual" }
+];
+
+let currentQ = 0;
+let qTimer;
+const qText = document.getElementById('quoteText');
+const qAuthor = document.getElementById('quoteAuthor');
+const qDots = document.getElementById('qDots');
+
+quotes.forEach((_, i) => {
+  const d = document.createElement('button');
+  d.className = 'q-dot' + (i === 0 ? ' active' : '');
+  d.setAttribute('aria-label', `Quote ${i + 1}`);
+  d.addEventListener('click', () => { goQ(i); resetQTimer(); });
+  qDots.appendChild(d);
+});
+
+function goQ(i) {
+  currentQ = i;
+  qText.style.opacity = '0';
+  qAuthor.style.opacity = '0';
+  setTimeout(() => {
+    qText.textContent = quotes[i].text;
+    qAuthor.textContent = quotes[i].author;
+    qText.style.transition = 'opacity .4s';
+    qAuthor.style.transition = 'opacity .4s';
+    qText.style.opacity = '1';
+    qAuthor.style.opacity = '1';
+  }, 250);
+  qDots.querySelectorAll('.q-dot').forEach((d, j) => d.classList.toggle('active', j === i));
+}
+function nextQ() { goQ((currentQ + 1) % quotes.length); }
+function prevQ() { goQ((currentQ - 1 + quotes.length) % quotes.length); }
+function startQTimer() { qTimer = setInterval(nextQ, 5000); }
+function resetQTimer() { clearInterval(qTimer); startQTimer(); }
+document.getElementById('qNext').addEventListener('click', () => { nextQ(); resetQTimer(); });
+document.getElementById('qPrev').addEventListener('click', () => { prevQ(); resetQTimer(); });
+goQ(0);
+startQTimer();
+
+// TIP OF THE DAY
+const tips = [
+  { icon:'💧', title:'Hydrate Before You Caffeinate', body:'Start every morning with 500ml of water before your first coffee. Overnight dehydration reduces cognitive function and physical performance. Rehydrating first sets your metabolism in motion and helps flush toxins accumulated during sleep.' },
+  { icon:'🍳', title:'Eat Protein at Breakfast', body:'Consuming 30–40g of protein at breakfast reduces hunger hormones (ghrelin) significantly throughout the day. Eggs, Greek yogurt, and protein shakes are ideal. This single habit can reduce total daily caloric intake by 200–400 calories.' },
+  { icon:'🧘', title:'5-Minute Morning Mobility', body:'A 5-minute morning mobility routine — hip circles, thoracic rotations, and shoulder rolls — activates the nervous system and reduces injury risk during the day. Consistency over months creates compounding mobility gains.' },
+  { icon:'😴', title:'Prioritize Sleep Over Extra Training', body:'Sleep deprivation raises cortisol, lowers testosterone, and impairs muscle protein synthesis. Missing one hour of sleep has a greater negative effect on your gains than missing one workout. Protect 7–9 hours as if it\'s a training session.' },
+  { icon:'🥦', title:'Eat Your Vegetables First', body:'Starting meals with vegetables reduces overall caloric intake by 20%, increases fiber absorption, and slows the glycemic impact of subsequent carbohydrates. Aim for vegetables to fill at least half your plate at every meal.' },
+  { icon:'⏱', title:'Time Your Carbohydrates', body:'Eat the majority of your carbohydrates around training — 1–2 hours before and within 30–60 minutes after. This strategy maximizes energy availability during workouts and glycogen replenishment for recovery, while minimizing fat storage.' },
+  { icon:'🏋️', title:'Master the Big Four Lifts', body:'Squat, Deadlift, Bench Press, and Overhead Press are the foundation of every serious strength program. Master these four movements with perfect form before adding specialization exercises. They provide the greatest hormonal and strength return per hour trained.' },
+  { icon:'📊', title:'Track Your Workouts', body:'Athletes who log their workouts progress 31% faster than those who don\'t. You don\'t need a fancy app — a simple note on your phone works. Record sets, reps, and weight every session. Progressive overload is impossible without tracking.' },
+  { icon:'🫁', title:'Breathe During Lifts', body:'Exhale during the concentric (effort) phase and inhale during the eccentric (lowering) phase. For heavy compound lifts, use the Valsalva maneuver — create intra-abdominal pressure before the rep — to protect your spine and maximize force output.' },
+  { icon:'🔥', title:'Add a Finisher to Every Session', body:'End every workout with a 5–10 minute high-intensity finisher: battle ropes, burpees, jump rope, or a conditioning circuit. Finishers spike metabolic rate and burn additional calories for up to 24 hours post-workout through EPOC (excess post-exercise oxygen consumption).' },
+  { icon:'🧠', title:'Visualize Your Workout', body:'Elite athletes universally use mental visualization. Spend 2 minutes before your session mentally performing each exercise with perfect form. This activates the same neural pathways as physical movement and has been shown to improve performance by up to 13.5%.' },
+  { icon:'🌿', title:'Eat More Fiber for Fat Loss', body:'Soluble fiber feeds beneficial gut bacteria, reduces appetite hormones, and slows digestion — keeping you full longer. Adding just 14g of daily fiber can reduce caloric intake by 10% naturally. Oats, beans, apples, and flaxseeds are top sources.' },
+  { icon:'🦵', title:'Never Skip Leg Day', body:'Leg training stimulates the release of testosterone and growth hormone throughout the entire body more than any other muscle group. Squats and deadlifts don\'t just build legs — they trigger systemic anabolic responses that accelerate upper body development too.' },
+  { icon:'🎯', title:'Set Weekly Process Goals', body:'Instead of only tracking outcome goals (lose 5kg), set weekly process goals (train 4 times, eat vegetables with every meal). Process goals are fully within your control and build the consistent habits that inevitably produce outcome results.' },
+  { icon:'🍫', title:'Dark Chocolate Post-Workout', body:'20g of 70%+ dark chocolate within an hour post-workout is legitimately beneficial. It contains flavonoids that reduce inflammation, magnesium for muscle relaxation, and theobromine that supports recovery. A guilt-free champion treat with real science behind it.' },
+  { icon:'💪', title:'Train Your Weaknesses', body:'Every 4 weeks, identify your weakest lift or muscle group and temporarily prioritize it with extra volume. Athletes who address weaknesses compound their overall performance faster than those who only train their strengths. Weakness becomes your advantage.' },
+  { icon:'🏃', title:'Walk 8,000 Steps Daily', body:'Daily walking of 7,000–10,000 steps is independently associated with a 50–70% reduction in cardiovascular mortality regardless of gym training. NEAT (Non-Exercise Activity Thermogenesis) from walking contributes 300–500 extra calories burned daily for most people.' },
+  { icon:'🧊', title:'Cold Shower After Cardio', body:'Ending cardio sessions with 2 minutes of cold water (below 15°C) reduces heart rate faster, lowers inflammatory markers, and has been shown to improve mood via norepinephrine release. Start at 30 seconds and build up over 2 weeks.' },
+  { icon:'🫀', title:'Zone 2 Cardio for Longevity', body:'Zone 2 training (conversational pace, 60–70% max heart rate) builds mitochondrial density — the fundamental engine of both fitness and longevity. Three hours of Zone 2 cardio per week is associated with dramatically improved VO2 max and healthy aging.' },
+  { icon:'🔄', title:'Deload Every 4–6 Weeks', body:'A deload week — reducing training volume by 40–50% — allows your nervous system, connective tissue, and muscles to fully recover from accumulated training stress. Coming back after a proper deload almost always results in new personal records within 1–2 weeks.' },
+  { icon:'📱', title:'Log Your Food for 3 Days', body:'You don\'t need to track forever, but tracking for 3–7 days creates nutritional awareness that lasts months. Most people are surprised to discover they eat 400–700 more calories than they estimate. This insight alone is worth the temporary inconvenience.' },
+  { icon:'🏅', title:'Celebrate Non-Scale Victories', body:'How much you lift, how long you can run, your resting heart rate, sleep quality, energy levels, and clothing fit are more meaningful metrics than the number on a scale. Celebrate these wins loudly — they are the true markers of fitness progress.' },
+  { icon:'🫶', title:'Find Your Training Partner', body:'Research shows people who train with an accountability partner are 95% more likely to achieve their goals versus 35% for solo trainers. Even an online accountability partner — checking in weekly — dramatically improves consistency and long-term results.' },
+  { icon:'🌅', title:'Train in the Morning When Possible', body:'Morning training locks in your workout before daily stressors accumulate and before decision fatigue can give you a reason to skip. People who exercise consistently overwhelmingly train in the morning. The hardest part is getting out of bed.' },
+  { icon:'🥩', title:'Leucine Triggers Muscle Protein Synthesis', body:'Leucine is the amino acid that activates the mTOR pathway — your muscle growth switch. You need at least 2.5–3g of leucine per meal to trigger muscle protein synthesis. Chicken, beef, eggs, and whey protein are top leucine sources.' },
+  { icon:'📐', title:'Perfect Form Before Heavy Weight', body:'Technical mastery of movement patterns before adding load protects joints, maximizes muscle recruitment, and builds strength faster long-term. Film yourself occasionally to spot form breakdown that you can\'t feel but can see.' },
+  { icon:'🌙', title:'Avoid Alcohol Around Workouts', body:'Alcohol consumed within 8 hours post-workout reduces muscle protein synthesis by up to 37% and elevates cortisol for 24 hours. If you drink socially, do so on complete rest days — at least 24 hours from your most important training sessions.' },
+  { icon:'🔆', title:'Get Morning Sunlight', body:'10 minutes of morning sunlight exposure sets your circadian rhythm, boosts serotonin production, and improves sleep quality by 30 minutes on average. Bright morning light also suppresses hunger hormones slightly, aiding body composition goals.' },
+  { icon:'🫚', title:'Eat Enough Fat for Hormones', body:'Dietary fat below 20% of total calories suppresses testosterone, estrogen balance, and cortisol regulation — all of which directly impair body composition and recovery. Healthy fats are not the enemy; they are essential for optimal performance.' },
+  { icon:'🎵', title:'Curate Your Training Playlist', body:'Music with a tempo of 120–140 BPM increases exercise intensity by 15% and reduces perceived effort by up to 12%. Prepare your playlist the night before — this small act also primes your mind for the training session before you even arrive.' },
+  { icon:'⚖️', title:'Manage Cortisol for Better Gains', body:'Chronic high cortisol breaks down muscle tissue, promotes fat storage, and impairs recovery. Manage it by limiting caffeine after noon, practicing daily stress reduction, sleeping adequately, and not training to failure every single session.' }
+];
+
+const today = new Date();
+const tipIndex = today.getDate() % tips.length;
+const tip = tips[tipIndex];
+document.getElementById('tipNumber').textContent = `TIP #${String(tipIndex + 1).padStart(2, '0')} — ${today.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'})}`;
+document.getElementById('tipIcon').textContent = tip.icon;
+document.getElementById('tipTitle').textContent = tip.title;
+document.getElementById('tipBody').textContent = tip.body;
+</script>
+</body>
+</html>
